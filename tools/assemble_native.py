@@ -6,6 +6,8 @@ vendor, img, icons, manifest), leaves out the service worker (the app's files ar
 so nothing needs caching), and loads native.js, the bundled plugin glue, before the app scripts.
 Run from the repo root or from native/.
 """
+import datetime
+import hashlib
 import os
 import re
 import shutil
@@ -34,6 +36,18 @@ def main():
         sys.exit("index.html: could not find the engine.js script tag to insert native.js before")
     html = html.replace('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
                         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">')
+    # Which build this is, for About (the web deploy stamps the same line in tools/stamp_sw.py): the version
+    # code Play shows (100 plus the Actions run number) and a short hash of the app's own files.
+    digest = hashlib.sha256()
+    for name in ("index.html", "app.css", "app.js", "engine.js"):
+        with open(os.path.join(ROOT, name), "rb") as f:
+            digest.update(f.read())
+    run = os.environ.get("GITHUB_RUN_NUMBER", "")
+    build = "wc-%s%s %s" % ((str(100 + int(run)) + ".") if run.isdigit() else "", digest.hexdigest()[:8],
+                           datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    html, n = re.subn(r'<meta name="build" content="[^"]*">', '<meta name="build" content="%s">' % build, html, count=1)
+    if n != 1:
+        sys.exit("index.html: no build meta to stamp")
     with open(os.path.join(WWW, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 

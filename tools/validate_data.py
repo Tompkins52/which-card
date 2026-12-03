@@ -169,6 +169,32 @@ def main():
             if k not in p:
                 errors.append('valuation %s missing %s' % (pid, k))
 
+    # What a cardholder reads must talk about the card, not about this data or how it was gathered, and
+    # must stay within what the app writes into markup: a plain six-digit color, an icon name of letters.
+    notes_to_self = re.compile(r'dataset|schema|category id|cap field|mapped to|modeled on|could not be read|automated reading|logged-out|placeholder', re.I)
+
+    def said(where, value, skip=('unsure', 'sourceUrl', 'sourceUrls', 'confidence', 'id', 'activationUrl', 'benefitsUrl')):
+        if isinstance(value, str):
+            if notes_to_self.search(value):
+                errors.append('%s reads like a note to ourselves, not to a cardholder: %s' % (where, value[:90]))
+        elif isinstance(value, dict):
+            for k, v in value.items():
+                if k not in skip:
+                    said(where, v, skip)
+        elif isinstance(value, list):
+            for v in value:
+                said(where, v, skip)
+    for c in cards:
+        said('card %s' % c.get('id'), c)
+    for o in bonuses.get('offers', []):
+        said('offer %s' % o.get('cardId'), o)
+    for c in cats:
+        said('category %s' % c.get('id'), c)
+        if not re.match(r'^[a-z0-9-]+$', str(c.get('icon', ''))):
+            errors.append('category %s has an icon name the app will not draw: %s' % (c.get('id'), c.get('icon')))
+        if len(c.get('desc', '')) > 50:
+            errors.append('category %s: the description is %d characters; over 50 is cut off under the place name on a narrow phone' % (c['id'], len(c['desc'])))
+
     for w in warnings:
         print('warning:', w)
     for e in errors:

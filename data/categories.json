@@ -21,7 +21,7 @@
    "short": "Groceries",
    "icon": "cart",
    "quick": true,
-   "desc": "Supermarkets and grocery stores. Walmart, Target and warehouse clubs usually do not count.",
+   "desc": "Supermarkets. Not Walmart, Target or Costco.",
    "examples": [
     "Jewel-Osco",
     "Kroger",
@@ -35,7 +35,7 @@
    "short": "Dining",
    "icon": "fork",
    "quick": true,
-   "desc": "Restaurants, fast food, coffee shops, takeout and delivery.",
+   "desc": "Restaurants, fast food, coffee, takeout.",
    "examples": [
     "Chipotle",
     "Starbucks",
@@ -48,7 +48,7 @@
    "short": "Fast food",
    "icon": "fork",
    "quick": false,
-   "desc": "Counter-service chains and coffee shops that card networks code as fast food. Sit-down restaurants are dining only.",
+   "desc": "Counter service and coffee, not sit-down.",
    "examples": [
     "McDonald's",
     "Chick-fil-A",
@@ -61,7 +61,7 @@
    "short": "Movies",
    "icon": "ticket",
    "quick": false,
-   "desc": "Movie theaters. Concerts, ticket sites and theme parks are entertainment only.",
+   "desc": "Theaters only, not concerts or theme parks.",
    "examples": [
     "AMC",
     "Regal"
@@ -87,7 +87,7 @@
    "short": "Warehouse",
    "icon": "pallet",
    "quick": true,
-   "desc": "Costco, Sam's Club, BJ's. Costco warehouses in the US take Visa only.",
+   "desc": "Costco, Sam's Club, BJ's. Costco takes Visa only.",
    "examples": [
     "Costco",
     "Sam's Club"
@@ -99,7 +99,7 @@
    "short": "Superstore",
    "icon": "store",
    "quick": true,
-   "desc": "General merchandise stores. Most cards do not count these as grocery stores.",
+   "desc": "Most cards do not count these as grocery stores.",
    "examples": [
     "Walmart",
     "Target",
@@ -124,7 +124,7 @@
    "short": "Travel",
    "icon": "plane",
    "quick": true,
-   "desc": "Airfare, hotels, cruises and travel agencies booked directly. Counts cards that pay extra on flights or hotels booked with the airline or hotel.",
+   "desc": "Flights, hotels and cruises booked direct.",
    "examples": [
     "United",
     "Marriott",
@@ -162,11 +162,11 @@
   },
   {
    "id": "portal-travel",
-   "name": "Issuer travel portal",
-   "short": "Portal",
+   "name": "Bank travel site",
+   "short": "Bank travel",
    "icon": "plane",
    "quick": false,
-   "desc": "Booked through the card issuer's own travel site (Chase Travel, Amex Travel, Capital One Travel, Citi Travel).",
+   "desc": "Booked on the bank's own travel site.",
    "examples": []
   },
   {
@@ -226,7 +226,7 @@
    "short": "Phone bill",
    "icon": "phone",
    "quick": false,
-   "desc": "Your wireless bill. Paying it with the right card can also add phone protection.",
+   "desc": "Wireless bill. Some cards add phone protection.",
    "examples": [
     "Verizon",
     "AT&T",
@@ -311,7 +311,7 @@
    "short": "Select merchants",
    "icon": "star",
    "quick": false,
-   "desc": "A list of merchants specific to one card.",
+   "desc": "Stores on one card's own list.",
    "examples": []
   },
   {

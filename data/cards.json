@@ -4645,7 +4645,7 @@
    "bestFor": "Businesses that want a high flat rate on all spending in Hilton points",
    "tips": [
     "12X on purchases made directly with Hilton; 5X on everything else up to $100,000 of purchases per calendar year, then 3X",
-    "The base of 5 drops to 3 after $100,000 in a calendar year; the schema has no base cap field, so this is noted here",
+    "The 5x on everything drops to 3x after $100,000 in a calendar year; the app does not count that down",
     "The $60 quarterly credit works on room rates and incidentals paid directly to a Hilton property; unused amounts do not roll over",
     "Gold status adds an 80% bonus on base points and a daily food and beverage credit or breakfast at many brands",
     "Current welcome offer: 150,000 points plus a Free Night Reward after $8,000 in 6 months, through January 13, 2027"
@@ -8647,7 +8647,7 @@
     "3% foreign transaction fee",
     "The Rewards+ round-up and 10% points-back features are gone; grandfathered holders lost them on July 19, 2026",
     "Restaurants earn only 2 points per dollar",
-    "The cosmetic stores, barber shops, hair salons and pet supply store options have no matching category id here; they are mapped to select-merchants"
+    "Cosmetic stores, barber shops, hair salons and pet supply stores can also be your chosen category; the app lists them together as the card's own merchant list"
    ],
    "sourceUrl": "https://www.citi.com/credit-cards/citi-rewards-plus-credit-card",
    "sourceUrls": [
@@ -12230,7 +12230,7 @@
    "watchOut": [
     "3% foreign transaction fee",
     "Fast food means places coded as fast food (most counter-service chains and coffee shops), not sit-down restaurants; movie theaters means movie theaters only",
-    "Electronics stores, sporting goods, furniture stores and select clothing stores are also 5% options but have no matching category id in this dataset",
+    "Electronics stores, sporting goods, furniture stores and select clothing stores are also 5% options, but the app cannot place those stores yet",
     "Rewards expire 36 months after they are earned"
    ],
    "sourceUrl": "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
@@ -13889,7 +13889,7 @@
     "Redeem as a statement credit, direct deposit, or toward AAA purchases; NerdWallet reports a $5 minimum and five year expiration"
    ],
    "watchOut": [
-    "The $500 combined cap is modeled on the grocery, gas and warehouse rules; the cap field is in dollars of cash back, not spend",
+    "The yearly cap is $500 of cash back, not $500 of spending; the app counts groceries, gas and warehouse clubs toward it together",
     "AAA travel, insurance and extended warranty purchases are excluded from the 3% AAA rate",
     "Category rates depend on merchant codes; Walmart and Target code as superstores, not grocery"
    ],

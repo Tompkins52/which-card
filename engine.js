@@ -18,6 +18,21 @@
     var q = Math.floor(d.getMonth() / 3);
     return new Date(d.getFullYear(), q * 3 + 3, 0, 23, 59, 59);
   }
+  // The last moment of a day written as 2026-12-14.
+  function endOfDay(s) { return new Date(s + 'T23:59:59'); }
+  // Where a rotating card stands this quarter: on (marked activated, or the card needs no activation),
+  // late (it had to be activated by a date that has passed) and said (the person has answered yes or no
+  // for this quarter). A late bonus counts only for a card marked activated: nobody can activate it any
+  // more, so "activate first" would promise something the bank will not give.
+  function activation(card, entry, now) {
+    now = now || new Date();
+    var rot = card && card.rotating, q = quarterOf(now), cal = rot && rot.calendar ? rot.calendar[q] : null;
+    if (!rot || !cal) return null;
+    var on = !rot.activation || !!(entry && entry.activated && entry.activated[q]);
+    var late = !on && !!cal.activateBy && now > endOfDay(cal.activateBy);
+    var said = !!(entry && entry.activated && typeof entry.activated[q] === 'boolean');
+    return { quarter: q, cal: cal, on: on, late: late, said: said, by: cal.activateBy || null };
+  }
   function nextQuarterKey(d) {
     var q = Math.floor(d.getMonth() / 3) + 1;
     var y = d.getFullYear();
@@ -183,7 +198,11 @@
         if (rotCat || rotMerchant) {
           var act = entry.activated && entry.activated[q];
           var rotLabel = rotMerchant ? (merchantById(data, rotMerchant) || { name: rotMerchant }).name : (categoryById(data, rotCat) || { name: rotCat }).name.toLowerCase();
-          list.push({ rate: card.rotating.rate, source: 'rotating', label: rotLabel, cap: card.rotating.cap || 0, capPeriod: card.rotating.capPeriod || 'quarter', pool: 'rotating', activation: !!card.rotating.activation, activated: !!act, quarter: q, activateBy: cal.activateBy || '', byCompany: !!rotMerchant && !rotCat });
+          // Past the activation date and not marked activated: the bonus is left out, and the list says what
+          // was left out so the screen can ask whether it was activated in time.
+          var stand = activation(card, entry, now);
+          if (stand && stand.late) list.missed = { rate: card.rotating.rate, label: rotLabel, by: cal.activateBy, quarter: q, said: stand.said };
+          else list.push({ rate: card.rotating.rate, source: 'rotating', label: rotLabel, cap: card.rotating.cap || 0, capPeriod: card.rotating.capPeriod || 'quarter', pool: 'rotating', activation: !!card.rotating.activation, activated: !!act, quarter: q, activateBy: cal.activateBy || '', byCompany: !!rotMerchant && !rotCat });
         }
       }
     }
@@ -213,6 +232,8 @@
     var list = candidates(card, entry, cats, now, data, ctx);
     var best = null;
     list.forEach(function (c) { if (!best || c.rate > best.rate) best = c; });
+    var missed = list.missed || null;
+    if (missed && !missed.said) warnings.push(missed.rate + (unit === 'percent' ? '%' : 'x') + ' here only if you activated by ' + fmtDate(missed.by));
 
     var rate = best ? best.rate : base;
     var units = 0, capInfo = null, effectiveRate = rate;
@@ -296,6 +317,7 @@
       reason: reason, source: best ? best.source : 'base', warnings: warnings, cap: capInfo,
       goal: goal, protections: protections, pool: best ? best.pool : 'base',
       activationNeeded: !!(best && best.activation && !best.activated),
+      missed: missed,
       byCompany: !!(best && best.byCompany)
     };
   }
@@ -659,6 +681,6 @@
     contextCategories: contextCategories, evaluateCard: evaluateCard, recommend: recommend, gaps: gaps,
     bestAnywhere: bestAnywhere, yearlyValue: yearlyValue, catalogOptions: catalogOptions, yearlyCost: yearlyCost, knownMemberships: knownMemberships,
     cardSummary: cardSummary, spendInPool: spendInPool, fmtMoney: fmtMoney, fmtDate: fmtDate, matchCardText: matchCardText,
-    bestCards: bestCards, walletScale: walletScale
+    bestCards: bestCards, walletScale: walletScale, activation: activation
   };
 }));

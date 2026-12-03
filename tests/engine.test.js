@@ -64,6 +64,28 @@ assert.strictEqual(r.best.warnings.length, 0);
 r = E.recommend({ merchant: 'shell', amount: 50 }, st([{ cardId: 'prime' }, { cardId: 'flex' }]), data, Q1);
 assert.strictEqual(r.best.card.id, 'prime', 'rotating does not carry into Q1');
 
+// 2b. Past the activation date: the bonus counts only for a card marked activated, and the result says what
+//     was left out, once, so the screen can ask. A card whose owner said no is not asked again.
+var LATE = new Date('2026-12-20T12:00:00'), LASTDAY = new Date('2026-12-14T20:00:00');
+r = E.recommend({ merchant: 'shell', amount: 50 }, st([{ cardId: 'prime' }, { cardId: 'flex' }]), data, LASTDAY);
+assert.strictEqual(r.best.card.id, 'flex', 'on the last day to activate the bonus still counts');
+assert.ok(r.best.activationNeeded && !r.best.missed, 'and it still says to activate first');
+r = E.recommend({ merchant: 'shell', amount: 50 }, st([{ cardId: 'prime' }, { cardId: 'flex' }]), data, LATE);
+assert.strictEqual(r.best.card.id, 'prime', 'after the date an unactivated 5x is not the answer');
+var late = r.results.filter(function (x) { return x.card.id === 'flex'; })[0];
+assert.strictEqual(late.rate, 1, 'the card is counted at its base rate');
+assert.ok(late.missed && late.missed.rate === 5 && late.missed.by === '2026-12-14' && !late.activationNeeded, 'the result says which bonus was left out');
+assert.ok(late.warnings.some(function (w) { return /5x here only if you activated by Dec 14/.test(w); }), 'and asks, in place of "activate first": ' + late.warnings.join('; '));
+r = E.recommend({ merchant: 'shell', amount: 50 }, st([{ cardId: 'prime' }, { cardId: 'flex', activated: { '2026-Q4': true } }]), data, LATE);
+assert.strictEqual(r.best.card.id, 'flex', 'a card marked activated keeps its 5x after the date');
+assert.strictEqual(r.best.warnings.length, 0);
+r = E.recommend({ merchant: 'shell', amount: 50 }, st([{ cardId: 'prime' }, { cardId: 'flex', activated: { '2026-Q4': false } }]), data, LATE);
+late = r.results.filter(function (x) { return x.card.id === 'flex'; })[0];
+assert.ok(r.best.card.id === 'prime' && late.missed && late.missed.said && late.warnings.length === 0, 'a card whose owner said it was not activated is not asked again');
+var stand = E.activation(data.cards.filter(function (c) { return c.id === 'flex'; })[0], { cardId: 'flex' }, LATE);
+assert.ok(stand && stand.late && !stand.on && !stand.said && stand.by === '2026-12-14', 'activation() reports a late, unanswered quarter');
+assert.strictEqual(E.activation(data.cards.filter(function (c) { return c.id === 'prime'; })[0], { cardId: 'prime' }, LATE), null, 'and nothing for a card that does not rotate');
+
 // 3. Caps: blended rate past the cap, base rate when the cap is used up
 var flexEntry = { cardId: 'flex', activated: { '2026-Q4': true }, purchases: [{ date: '2026-10-20T10:00:00', amount: 1450, pool: 'rotating' }] };
 r = E.recommend({ merchant: 'shell', amount: 100 }, st([flexEntry]), data, Q4);

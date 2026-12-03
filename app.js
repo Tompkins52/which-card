@@ -481,16 +481,25 @@
       var pending = [];
       state.wallet.forEach(function (entry) {
         var card = E.cardById(data, entry.cardId); if (!card || !card.rotating || !card.rotating.activation) return;
-        var cal = card.rotating.calendar && card.rotating.calendar[q]; if (!cal) return;
-        if (!(entry.activated && entry.activated[q])) pending.push({ card: card, entry: entry, cal: cal });
+        var stand = E.activation(card, entry);
+        // Nothing to remind about once it is on, or once the date has passed and the person has answered.
+        if (!stand || stand.on || (stand.late && stand.said)) return;
+        pending.push({ card: card, entry: entry, cal: stand.cal, late: stand.late });
       });
       if (pending.length) {
-        var p = pending[0];
-        root.appendChild(h('div', { class: 'note warn remind' },
-          h('p', null, h('b', null, p.card.name + ': '), 'activate the ' + quarterLabel(q) + ' ' + rateText(p.card.rotating.rate, E.unitFor(p.card.program, data)) + ' categories' + (p.cal.activateBy ? ' by ' + E.fmtDate(p.cal.activateBy) : '') + (pending.length > 1 ? ' (and ' + (pending.length - 1) + ' more)' : '') + '.'),
+        var p = pending[0], rate = rateText(p.card.rotating.rate, E.unitFor(p.card.program, data));
+        var mark = function (v) { p.entry.activated = p.entry.activated || {}; p.entry.activated[q] = v; saveState(); redraw(); toast(v ? 'Marked ' + p.card.name + ' as activated' : p.card.name + ' is counted without the bonus this quarter'); };
+        // After the bank's date nobody can activate any more, so the reminder turns into the question.
+        root.appendChild(p.late ? h('div', { class: 'note warn remind' },
+          h('p', null, h('b', null, p.card.name + ': '), 'did you activate the ' + quarterLabel(q) + ' ' + rate + ' categories by ' + E.fmtDate(p.cal.activateBy) + '? It is counted without them until you say so' + (pending.length > 1 ? ' (and ' + (pending.length - 1) + ' more)' : '') + '.'),
+          h('div', { class: 'remind-actions' },
+            h('button', { class: 'btn primary', onclick: function () { mark(true); } }, 'Yes, activated'),
+            h('button', { class: 'btn', onclick: function () { mark(false); } }, 'No')))
+          : h('div', { class: 'note warn remind' },
+          h('p', null, h('b', null, p.card.name + ': '), 'activate the ' + quarterLabel(q) + ' ' + rate + ' categories' + (p.cal.activateBy ? ' by ' + E.fmtDate(p.cal.activateBy) : '') + (pending.length > 1 ? ' (and ' + (pending.length - 1) + ' more)' : '') + '.'),
           h('div', { class: 'remind-actions' },
             p.card.rotating.activationUrl ? h('a', { class: 'btn primary', href: p.card.rotating.activationUrl, target: '_blank', rel: 'noopener' }, 'Activate') : null,
-            h('button', { class: 'btn', onclick: function () { p.entry.activated = p.entry.activated || {}; p.entry.activated[q] = true; saveState(); redraw(); toast('Marked ' + p.card.name + ' as activated'); } }, 'Done, activated'),
+            h('button', { class: 'btn', onclick: function () { mark(true); } }, 'Done, activated'),
             h('button', { class: 'btn ghost', onclick: function () { state.dismissed['activate:' + q] = true; saveState(); redraw(); } }, 'Later'))));
         return;
       }
@@ -587,16 +596,36 @@
       if (score) hits.push({ score: score + (m.popular ? .5 : 0), m: m });
     });
     hits.sort(function (a, b) { return b.score - a.score; });
-    var catHits = data.categories.filter(function (c) { return c.quick && c.name.toLowerCase().indexOf(q) >= 0; });
-    var items = hits.slice(0, 6).map(function (x) {
-      var c = cat(x.m.category);
-      return h('li', null, h('button', { onclick: function () { setWhere(x.m.id, null, ''); } }, icon(c.icon), x.m.name, h('span', { class: 'cat' }, c.name)));
+    // Kinds of place, found by their name, short name or description, word by word, so "phone bill",
+    // "electric bill", "hotel" and "rental car" land on the kind even though it has no chip. Words that
+    // say nothing about the kind ("bill", "store") are left out of the match.
+    var words = q.split(/[^a-z0-9]+/).filter(function (w) { return w && ['bill', 'bills', 'store', 'stores', 'my', 'the', 'a', 'payment', 'place'].indexOf(w) < 0; });
+    var catHits = !words.length ? [] : data.categories.filter(function (c) {
+      if (['rotating', 'choice', 'select-merchants', 'wallet-pay'].indexOf(c.id) >= 0) return false;
+      // The description helps ("electric" finds Utilities), but not the part that says what does not count
+      // ("Not Walmart, Target or Costco" must not make Costco a grocery store).
+      var says = (c.desc || '').split(/\.\s*/).filter(function (part) { return !/\bnot\b/i.test(part); }).join(' ');
+      var hay = (c.name + ' ' + (c.short || '') + ' ' + says).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
-    catHits.slice(0, 3).forEach(function (c) { items.push(h('li', null, h('button', { onclick: function () { setWhere(null, c.id, ''); } }, icon(c.icon), c.name, h('span', { class: 'cat' }, 'category')))); });
+    // A kind whose own name starts with what was typed goes first; the rest follow the stores.
+    function catRow(c) { return h('li', null, h('button', { onclick: function () { setWhere(null, c.id, ''); } }, icon(c.icon), c.id === 'other' ? 'Everything else' : c.name, h('span', { class: 'cat' }, 'kind of place'))); }
+    function named(c) { return c.name.toLowerCase().indexOf(q) === 0 || (c.short || '').toLowerCase().indexOf(q) === 0; }
+    function exact(c) { return c.name.toLowerCase() === q || (c.short || '').toLowerCase() === q ? 0 : 1; }
+    var items = catHits.filter(named).sort(function (a, b) { return exact(a) - exact(b); }).slice(0, 2).map(catRow);
+    hits.slice(0, 6).forEach(function (x) {
+      var c = cat(x.m.category);
+      items.push(h('li', null, h('button', { onclick: function () { setWhere(x.m.id, null, ''); } }, icon(c.icon), x.m.name, h('span', { class: 'cat' }, c.name))));
+    });
+    catHits.filter(function (c) { return !named(c); }).slice(0, 3).forEach(function (c) { items.push(catRow(c)); });
+    // A word that names a kind of place ("bar", "pharmacy") while only store names that happen to contain
+    // it turned up (Crate & Barrel): offer the kind first.
+    var sure = hits.some(function (x) { return x.score >= 2; }), early = !sure && !catHits.length && hits.length ? guessKind(q) : null;
+    if (early) items.unshift(catRow(cat(early)));
     // A name the app does not know: guess what kind of place it is (clues in the name at once, then a
     // name search of the map), offer the guess as one tap, and the other kinds under it.
     if (!items.length) {
-      var name = q.replace(/\s+/g, ' ').trim(), shown = name.charAt(0).toUpperCase() + name.slice(1);
+      var name = q.replace(/\s+/g, ' ').trim(), shown = name.replace(/(^|\s)([a-z])/g, function (m, sp, ch) { return sp + ch.toUpperCase(); });
       var guessRow = h('li', { class: 'guess' }), seq = ++kindSeq;
       function showGuess(g) {
         clear(guessRow);
@@ -720,6 +749,19 @@
     var rec = E.recommend(rc, state, data);
     if (!rec.best) return;
     var best = rec.best, card = best.card;
+    // Nothing in the wallet works at this store (Costco with no Visa, or only another store's card): say
+    // so and why, and name no card as the one to use.
+    if (!best.accepted) {
+      lastWinner = null;
+      top.appendChild(h('div', { class: 'winner none' },
+        h('span', { class: 'w-text' },
+          h('span', { class: 'name' }, state.wallet.length > 1 ? 'None of your cards work here' : 'Your card does not work here'),
+          h('span', { class: 'rate' }, h('small', null, best.warnings[0] || 'Not accepted here')))));
+      rec.notes.forEach(function (n) { mid.appendChild(h('p', { class: 'store-note' }, n)); });
+      if (rec.results.length > 1) root.appendChild(pocket(rec, where, false, true));
+      fitPay();
+      return;
+    }
     var changed = lastWinner !== card.id;
     lastWinner = card.id;
     if (changed && interacted && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { } }
@@ -741,7 +783,11 @@
     if (changed) countUp(rateNum, best.effectiveRate, unit);
     // Anything to watch with this card here, and a note about the store (Costco takes Visa only).
     var flags = h('div', { class: 'flags' });
-    best.warnings.forEach(function (w) { flags.appendChild(h('span', { class: 'flag warn' }, w)); });
+    // A warning about activating the quarter's bonus is a button: one tap says it is done, or opens the bank's page.
+    best.warnings.forEach(function (w) {
+      var act = (best.activationNeeded && /^Activate /.test(w)) || (best.missed && /only if you activated/.test(w));
+      flags.appendChild(act ? h('button', { class: 'flag warn tap', onclick: function () { askActivated(card, best.entry); } }, w, icon('chev')) : h('span', { class: 'flag warn' }, w));
+    });
     if (best.goal) flags.appendChild(h('span', { class: 'flag good' }, best.goal.label + ': ' + money(best.goal.remaining) + ' to go'));
     if (best.cap && best.cap.left > 0 && best.cap.left < best.cap.cap) flags.appendChild(h('span', { class: 'flag' }, money(best.cap.left) + ' of cap left ' + best.cap.label));
     if (flags.childNodes.length) mid.appendChild(flags);
@@ -749,6 +795,30 @@
     // The rest of the wallet, stacked in its pocket, best first.
     if (rec.results.length > 1) root.appendChild(pocket(rec, where, changed));
     fitPay();
+  }
+
+  // The quarter's bonus on a rotating card: one place to say it is activated, or to go and activate it.
+  // Once the bank's date has passed it asks the other question: was it activated in time?
+  function askActivated(card, entry) {
+    var stand = E.activation(card, entry); if (!stand) return;
+    var q = stand.quarter, rate = rateText(card.rotating.rate, E.unitFor(card.program, data));
+    var what = stand.cal.label || (stand.cal.categories || []).map(function (c) { return cat(c).name; }).concat((stand.cal.merchants || []).map(function (m) { return (E.merchantById(data, m) || { name: m }).name; })).join(', ');
+    function set(v) {
+      entry.activated = entry.activated || {}; entry.activated[q] = v; saveState(); closeSheet(); renderAll();
+      toast(v ? 'Marked ' + card.name + ' as activated' : card.name + ' is counted without the bonus this quarter');
+    }
+    if (stand.late) {
+      openSheet('Did you activate it?', [
+        h('p', null, card.name + ' pays ' + rate + ' this quarter (' + what + ') only if it was activated by ' + E.fmtDate(stand.by) + '. It is not marked activated here, so it is counted without the bonus.'),
+        h('button', { class: 'btn primary block', onclick: function () { set(true); } }, 'Yes, I activated it'),
+        h('button', { class: 'btn block', onclick: function () { set(false); } }, 'No, I did not')]);
+      return;
+    }
+    openSheet('Activate the ' + rate + ' bonus', [
+      h('p', null, card.name + ' pays ' + rate + ' this quarter (' + what + ') once it is activated with ' + card.issuer + (stand.by ? ', by ' + E.fmtDate(stand.by) : '') + '. The bank does the activating; this only tells the app it is done.'),
+      card.rotating.activationUrl ? h('a', { class: 'btn primary block', href: card.rotating.activationUrl, target: '_blank', rel: 'noopener' }, 'Activate on the ' + card.issuer + ' site') : null,
+      h('button', { class: 'btn block', onclick: function () { set(true); } }, 'I already activated it'),
+      h('button', { class: 'btn ghost block', onclick: closeSheet }, 'Later')]);
   }
 
   // A few sparks off the hat when a new card comes out.
@@ -772,16 +842,22 @@
     if (!names.length) return null;
     var what = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
     var on = !rot.activation || !!(r.entry.activated && r.entry.activated[q]);
+    var stand = E.activation(card, r.entry);
+    if (stand && stand.late) return null;
     return h('span', { class: 'rot' + (on ? ' on' : '') },
       h('span', { class: 'act' }, on ? icon('check') : null, on ? 'Activated' : 'Activate' + (cal.activateBy ? ' by ' + E.fmtDate(cal.activateBy) : '')),
       rateText(rot.rate, r.unit) + ' ' + what);
   }
   function walletStrip(r, tag) {
     var col = cardColors(r.card), rot = rotatingLine(r);
-    return h(tag || 'span', { class: 'strip' + (r.accepted ? '' : ' off') + (rot ? ' has-rot' : ''), style: '--c1:' + col.c1 + ';--c2:' + col.c2 + ';--c3:' + col.c3 + ';--on:' + col.ink },
+    // The first warning, in the few words a strip has room for.
+    var warn = r.warnings[0] || '';
+    if (r.accepted && r.activationNeeded && /^Activate /.test(warn)) { var by = (E.activation(r.card, r.entry) || {}).by; warn = 'Activate first' + (by ? ', by ' + E.fmtDate(by) : ''); }
+    else if (r.accepted && r.missed && /only if you activated/.test(warn)) warn = 'Activated by ' + E.fmtDate(r.missed.by) + '?';
+    return h(tag || 'span', { class: 'strip' + (r.accepted ? '' : ' off') + (rot ? ' has-rot' : '') + (r.warnings.length ? ' has-warn' : ''), style: '--c1:' + col.c1 + ';--c2:' + col.c2 + ';--c3:' + col.c3 + ';--on:' + col.ink },
       h('span', { class: 'n' }, r.entry.nickname || r.card.name,
         h('span', { class: 'why' }, r.reason),
-        r.warnings.length ? h('span', { class: r.accepted ? 'warn' : 'bad' }, r.warnings[0]) : null,
+        r.warnings.length ? h('span', { class: r.accepted ? 'warn' : 'bad' }, warn) : null,
         r.goal ? h('span', { class: 'why' }, r.goal.label + ': ' + money(r.goal.remaining) + ' to go') : null),
       h('span', { class: 'r' }, r.accepted ? rateText(r.effectiveRate, r.unit) : '\u00d7',
         r.accepted && r.unit !== 'percent' ? h('small', null, pctText(r.effectivePercent) + ' value') : null),
@@ -797,13 +873,13 @@
   }
   // The rest of the wallet in the stitched pocket, each card a strip in its own colors, best first;
   // each opens the card. "Best cards" opens the best cards out there for this place.
-  function pocket(rec, where, changed) {
+  function pocket(rec, where, changed, all) {
     var box = h('div', { class: 'pocket fill' + (changed ? ' slide' : '') });
     var bh = bestHere();
-    box.appendChild(h('div', { class: 'pocket-label' }, h('span', { 'aria-hidden': 'true' }, 'The rest of your wallet'),
+    box.appendChild(h('div', { class: 'pocket-label' }, h('span', { 'aria-hidden': 'true' }, all ? 'Your wallet' : 'The rest of your wallet'),
       h('button', { class: 'more', 'aria-label': 'Best cards for ' + bh.label, onclick: function () { openBestCards(bh.where, bh.label); } }, 'Best cards', icon('chev'))));
     var ul = h('ul', { class: 'others', 'aria-label': 'Your other cards, best first' });
-    rec.results.slice(1).forEach(function (r, i) {
+    rec.results.slice(all ? 0 : 1).forEach(function (r, i) {
       var b = walletStrip(r, 'button'); b.addEventListener('click', function () { openCardDetail(r.card.id); });
       ul.appendChild(h('li', { style: '--i:' + i }, b));
     });
@@ -846,7 +922,9 @@
       if (hgt > whole) { spill = hgt - whole; hgt = whole; }
       hgt = Math.floor(hgt);
       li.style.setProperty('--h', hgt + 'px');
-      li.setAttribute('data-room', hgt >= 100 ? 'card' : 'why');
+      // The chip and network make a strip look like a card once there is room. A strip that also carries a
+      // warning or its quarter's line needs more room before they fit without running into each other.
+      li.setAttribute('data-room', hgt >= (li.querySelector('.strip.has-rot, .strip.has-warn') ? 132 : 100) ? 'card' : 'why');
     });
     items[n - 1].classList.add('end');
   }
@@ -1136,8 +1214,24 @@
     }, function (err) {
       if (!live() || answered) return;
       trace.fixMs = null; trace.fixError = err && err.code === 1 ? 'denied' : err && err.code === 2 ? 'unavailable' : 'timed out';
-      fail(err && err.code === 1 ? 'Location is off for this app in your phone settings' : 'Could not get your location. Pick the store above.');
+      if (err && err.code === 1) { blocked(); return; }
+      fail('Could not get your location. Pick the store above.');
     });
+    // The phone said no. Asking again on every open would only repeat the same message, so the setting goes
+    // off and the message says where to allow it.
+    function blocked() {
+      if (stopFix) stopFix();
+      if (!settle()) return;
+      trace.outcome = 'Location is blocked for the app in the phone settings'; saveLookup(trace);
+      state.prefs.location = false; state.locationAsked = true; saveState();
+      putBack(); renderPay();
+      toast('Location is blocked for Witch Card on this phone.', 'How to fix', function () {
+        openSheet('Location is blocked', [
+          h('p', null, NATIVE ? 'Open your phone\u2019s Settings, then Apps, Witch Card, Permissions, Location, and allow it while using the app.' : 'Allow location for this site in your browser\u2019s site settings.'),
+          h('p', null, 'Then turn on \u201cFind my store when I open the app\u201d under More. It is off for now, so the app will not keep asking.'),
+          h('button', { class: 'btn primary block', onclick: closeSheet }, 'OK')]);
+      });
+    }
   }
 
   // A quick fix from Wi-Fi and cell towers and a precise one from GPS, asked for at the same time.
@@ -1422,7 +1516,8 @@
     state.wallet.forEach(function (entry) {
       var card = E.cardById(data, entry.cardId); if (!card) return;
       var badges = [];
-      if (card.rotating && card.rotating.activation && card.rotating.calendar && card.rotating.calendar[q] && !(entry.activated && entry.activated[q])) badges.push(h('span', { class: 'badge warn' }, 'Activate ' + quarterLabel(q)));
+      var stand = E.activation(card, entry);
+      if (stand && !stand.on && !(stand.late && stand.said)) badges.push(h('span', { class: 'badge warn' }, (stand.late ? 'Activated ' : 'Activate ') + quarterLabel(q) + (stand.late ? '?' : '')));
       if (card.choice && !(entry.choices && entry.choices.length)) badges.push(h('span', { class: 'badge warn' }, 'Pick category'));
       var goal = (entry.goals || []).filter(function (g) { return !g.done; })[0];
       if (goal) badges.push(h('span', { class: 'badge good' }, money(Math.max(0, goal.target - (goal.progress || 0))) + ' to bonus'));
@@ -1475,28 +1570,45 @@
       clear(chips);
       issuers.forEach(function (i) { chips.appendChild(h('button', { class: filter.issuer === i ? 'on' : '', onclick: function () { filter.issuer = i; drawChips(); drawList(); } }, i)); });
     }
+    // What people call the banks, so "boa gold" or "amex" finds the card. Letters and digits only.
+    var BANK_WORDS = { 'American Express': 'amex', 'Bank of America': 'boa bofa', 'Capital One': 'capone cap1', 'Wells Fargo': 'wf wellsfargo', 'U.S. Bank': 'usbank usb', 'Navy Federal': 'nfcu navyfed', 'PenFed': 'pentagon', 'Chase': 'jpmorgan' };
+    function plain(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
     function drawList() {
       clear(list);
-      var q = filter.q.trim().toLowerCase();
+      var q = filter.q.trim().toLowerCase(), whole = plain(q), words = q.split(/\s+/).map(plain).filter(Boolean);
       var shown = data.cards.filter(function (c) {
         if (c.hidden) return false;
-        if (filter.issuer === 'Business') { if (c.type !== 'business') return false; }
-        else if (c.type === 'business' && !q && filter.issuer === 'All') return false;
-        else if (filter.issuer !== 'All' && c.issuer !== filter.issuer) return false;
-        if (q && (c.name + ' ' + c.issuer).toLowerCase().indexOf(q) < 0) return false;
-        return true;
+        // Typing searches every bank; the chips narrow the list only while nothing is typed.
+        if (!q) {
+          if (filter.issuer === 'Business') { if (c.type !== 'business') return false; }
+          else if (c.type === 'business' && filter.issuer === 'All') return false;
+          else if (filter.issuer !== 'All' && c.issuer !== filter.issuer) return false;
+          return true;
+        }
+        var hay = plain(c.name + c.issuer + (BANK_WORDS[c.issuer] || ''));
+        return hay.indexOf(whole) >= 0 || words.every(function (w) { return hay.indexOf(w) >= 0; });
       }).sort(function (a, b) { return listRank(a) - listRank(b); });
       if (!shown.length) list.appendChild(h('div', { class: 'no-match' }, h('p', { class: 'hint' }, 'No card matches that name.'), notHere()));
       shown.forEach(function (c) {
         var inWallet = !!walletEntry(c.id);
-        list.appendChild(h('button', { class: 'card-row' + (inWallet ? ' in' : '') + (c.id === justAdded ? ' just' : ''), style: '--card:' + c.color, onclick: function () { justAdded = walletEntry(c.id) ? null : c.id; toggleCard(c); drawList(); } },
+        list.appendChild(h('button', { class: 'card-row' + (inWallet ? ' in' : '') + (c.id === justAdded ? ' just' : ''), style: '--card:' + c.color, onclick: function () {
+          // Tapping a card that is already in takes it out, with everything set on it. A stray tap in a long
+          // list should not cost that, so the removal can be undone.
+          var had = walletEntry(c.id), at = had ? state.wallet.indexOf(had) : -1;
+          justAdded = had ? null : c.id; toggleCard(c); drawList();
+          if (had) toast('Removed ' + c.name, 'Undo', function () { if (!walletEntry(c.id)) { state.wallet.splice(Math.min(at, state.wallet.length), 0, had); saveState(); drawList(); } });
+        } },
           cardArt(c, 56),
           h('span', null, h('b', null, c.name), h('span', null, c.issuer + (c.annualFee ? ', $' + c.annualFee + ' a year' : ', no annual fee'))),
           h('span', { class: 'add' }, inWallet ? 'Added' : 'Add')));
       });
     }
     var search = h('input', { class: 'field', type: 'search', placeholder: 'Search cards', 'aria-label': 'Search cards', autocomplete: 'off' });
-    search.addEventListener('input', function () { filter.q = search.value; drawList(); });
+    search.addEventListener('input', function () {
+      filter.q = search.value;
+      if (filter.q.trim() && filter.issuer !== 'All') { filter.issuer = 'All'; drawChips(); }
+      drawList();
+    });
     drawChips(); drawList();
     var nodes = [];
     if (intro) nodes.push(h('div', { class: 'hero-copy' }, h('div', { class: 'steps' }, h('i', { class: 'on' }), h('i')), h('p', { class: 'muted' }, 'Tap every card you carry. Just the names, never a card number.')));
@@ -1555,10 +1667,15 @@
       h('div', null, h('label', { class: 'lbl' }, 'Bonus categories'), rows, h('button', { class: 'btn', style: 'margin-top:8px', onclick: function () { earn.push({ category: 'gas', rate: 3 }); drawRows(); } }, icon('plus'), 'Add a category')),
       h('button', { class: 'btn primary block', onclick: function () {
         if (!name.value.trim()) { toast('Give the card a name'); return; }
+        // A slip of 50 for 5 would quietly make this the best card everywhere, so numbers outside what any
+        // real card pays are sent back.
+        var rates = [parseFloat(base.value) || 0].concat(earn.map(function (r) { return Number(r.rate) || 0; }));
+        if (rates.some(function (r) { return r < 0 || r > 30; })) { toast('A rate should be between 0 and 30. Check the numbers.'); return; }
+        if ((parseFloat(fee.value) || 0) < 0 || (parseFloat(fx.value) || 0) < 0 || (parseFloat(fx.value) || 0) > 10) { toast('Check the fees: they cannot be below zero.'); return; }
         var card = existing || { id: 'custom-' + Date.now().toString(36), custom: true };
         card.name = name.value.trim(); card.issuer = issuer.value.trim() || 'My bank'; card.network = network.value;
         card.annualFee = parseFloat(fee.value) || 0; card.fxFee = parseFloat(fx.value) || 0; card.program = kind.value; card.base = parseFloat(base.value) || 0;
-        card.earn = earn.filter(function (r) { return r.rate > 0; }); card.type = 'personal'; card.verified = new Date().toISOString().slice(0, 10);
+        card.earn = earn.filter(function (r) { return r.rate > 0; }); card.type = 'personal'; card.verified = today();
         card.color = card.color || '#' + (Math.abs(hashStr(card.name)) % 0xFFFFFF).toString(16).padStart(6, '0');
         card.tips = ['You added this card yourself; edit it from its page if a rate changes.'];
         if (!existing) { state.customCards.push(card); }
@@ -1571,6 +1688,8 @@
     openSheet(existing ? 'Edit my card' : 'My card isn\u2019t here', nodes);
     sheetOnClose = function () { if (intro) openAddCards(true); else renderAll(); };
   }
+  // Today's date on this phone, as 2026-12-02 (the phone's own day, not the day in London).
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function hashStr(str) { var h = 0; for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; } return h; }
 
   function toggleCard(c) {
@@ -1920,7 +2039,7 @@
     function fail(why) {
       stopCamera(); clear(box);
       var msg = why === 'reader' ? ['Could not load the card reader. ', READER_FAIL]
-        : why === 'blocked' ? ['The camera is turned off for this app. ', 'Allow it in the browser\u2019s settings for this site, or take a photo of the card instead.']
+        : why === 'blocked' ? ['The camera is turned off for this app. ', NATIVE ? 'Allow it in your phone\u2019s Settings, Apps, Witch Card, Permissions, or search for the card by name below.' : 'Allow it in the browser\u2019s settings for this site, or take a photo of the card instead.']
         : ['Could not open the camera. ', 'Take a photo of the card instead, or search for it by name below.'];
       box.appendChild(h('div', { class: 'note' }, h('b', null, msg[0]), msg[1]));
       box.appendChild(h('button', { class: 'btn block', onclick: function () { if (why === 'reader') scanLive(box, afterAdd); else scanPhoto(box, afterAdd); } }, icon('camera'), why === 'reader' ? 'Try again' : 'Take a photo instead'));
@@ -2080,7 +2199,7 @@
 
     // The sign-up offer, as the bank publishes it, with what it is worth to this person.
     var offer = personalOffers().filter(function (x) { return x.o.cardId === cardId; })[0];
-    if (offer) {
+    if (offer && !inWallet) {
       var o = offer.o;
       nodes.push(h('div', { class: 'box' }, h('h3', null, 'Sign-up offer'),
         h('p', null, h('b', null, o.cashBonus ? money(o.cashBonus) + ' cash' : o.bonus), ' (about ' + dollarsOf(offer.worth) + ' to you)',
@@ -2098,10 +2217,12 @@
       if (cur) {
         box.appendChild(h('p', null, cur.label || (cur.categories || []).map(function (c) { return cat(c).name; }).concat((cur.merchants || []).map(function (m) { return (E.merchantById(data, m) || { name: m }).name; })).join(', ')));
         if (card.rotating.activation && inWallet) {
-          var on = !!(entry.activated && entry.activated[q]);
-          box.appendChild(h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 't' }, h('b', null, on ? 'Activated' : 'Not activated yet'), h('span', null, cur.activateBy ? 'Activate by ' + E.fmtDate(cur.activateBy) : 'Activate on the issuer site')),
+          var on = !!(entry.activated && entry.activated[q]), stand = E.activation(card, entry), late = !!(stand && stand.late);
+          // The switch tells the app; the bank does the activating. Past the bank's date it can only record what happened.
+          box.appendChild(h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 't' }, h('b', null, on ? 'Marked as activated' : late ? 'Not marked as activated' : 'Not activated yet'),
+            h('span', null, on ? 'This quarter\u2019s bonus is counted.' : late ? 'The date to activate was ' + E.fmtDate(cur.activateBy) + '. Switch this on if you did.' : 'Activate with ' + card.issuer + (cur.activateBy ? ' by ' + E.fmtDate(cur.activateBy) : '') + ', then switch this on.')),
             h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': 'Activated this quarter', onclick: function () { entry.activated = entry.activated || {}; entry.activated[q] = !on; saveState(); openCardDetail(cardId, back); } })));
-          if (!on && card.rotating.activationUrl) box.appendChild(h('a', { class: 'btn primary block', style: 'margin-top:10px', href: card.rotating.activationUrl, target: '_blank', rel: 'noopener' }, 'Activate on the ' + card.issuer + ' site'));
+          if (!on && !late && card.rotating.activationUrl) box.appendChild(h('a', { class: 'btn primary block', style: 'margin-top:10px', href: card.rotating.activationUrl, target: '_blank', rel: 'noopener' }, 'Activate on the ' + card.issuer + ' site'));
         }
         if (inWallet && card.rotating.cap) box.appendChild(capBar(entry, 'rotating', card.rotating.cap, card.rotating.capPeriod || 'quarter'));
       } else box.appendChild(h('p', { class: 'muted' }, 'No categories on file for this quarter.'));
@@ -2242,23 +2363,37 @@
       }
       nodes.push(box);
     }
-    nodes.push(h('p', { class: 'small muted' }, 'Rates checked ' + fmtLongDate(card.verified || data.verified) + ' against the issuer. ', card.sourceUrl ? h('a', { href: card.sourceUrl, target: '_blank', rel: 'noopener' }, 'Issuer page') : null, card.sourceUrl ? ' or ' : '', h('a', { href: 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Witch Card: wrong number on ' + card.name) }, 'Report a wrong number')));
+    if (card.custom) nodes.push(h('p', { class: 'small muted' }, 'You added this card yourself, so its rates are the ones you typed.'));
+    else nodes.push(h('p', { class: 'small muted' }, 'Rates checked ' + fmtLongDate(card.verified || data.verified) + ' against the issuer. ', card.sourceUrl ? h('a', { href: card.sourceUrl, target: '_blank', rel: 'noopener' }, 'Issuer page') : null, card.sourceUrl ? ' or ' : '', h('a', { href: 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Witch Card: wrong number on ' + card.name) }, 'Report a wrong number')));
     if (card.custom) nodes.push(h('button', { class: 'btn block', onclick: function () { openCustomCard(card); } }, 'Edit this card'));
     if (inWallet) nodes.push(h('button', { class: 'btn danger block', onclick: function () {
+      var had = walletEntry(card.id), at = state.wallet.indexOf(had), mine = card.custom ? card : null;
       toggleCard(card);
       if (card.custom) { state.customCards = state.customCards.filter(function (x) { return x.id !== card.id; }); rebuildCards(); saveState(); }
-      closeSheet(); renderAll(); toast('Removed ' + card.name);
+      closeSheet(); renderAll();
+      toast('Removed ' + card.name, 'Undo', function () {
+        if (walletEntry(card.id)) return;
+        if (mine && !state.customCards.some(function (x) { return x.id === mine.id; })) { state.customCards.push(mine); rebuildCards(); }
+        state.wallet.splice(Math.min(at, state.wallet.length), 0, had); saveState(); renderAll();
+      });
     } }, card.custom ? 'Delete this card' : 'Remove from wallet'));
     else nodes.push(h('button', { class: 'btn primary block', onclick: function () { toggleCard(card); closeSheet(); renderAll(); toast('Added ' + card.name); } }, 'Add to wallet'));
-    openSheet(entry.nickname || card.name, nodes, { quietHead: true });
+    // Flipping a switch on this page draws it again; it comes back where the person was, not at the top.
+    var was = document.querySelector('#sheet-root .sheet[data-card="' + cardId + '"] .sheet-body'), at = was ? was.scrollTop : 0;
+    var drawn = openSheet(entry.nickname || card.name, nodes, { quietHead: true });
+    drawn.sheet.setAttribute('data-card', cardId);
+    if (at) drawn.body.scrollTop = at;
     sheetOnClose = back || function () { renderAll(); };
   }
 
   function capBar(entry, pool, cap, period) {
     var used = E.spendInPool(entry, pool, period, new Date());
+    // The app does not follow spending, so with nothing on record it states the cap and says so, in place of
+    // a bar that would sit at zero and look like a count.
+    if (!used) return h('p', { class: 'small muted', style: 'margin-top:10px' }, 'The bonus rate covers the first $' + cap.toLocaleString() + ' ' + ({ quarter: 'each quarter', month: 'each month', cycle: 'each billing cycle', year: 'each year' }[period] || '') + '. The app does not count your spending toward it, so keep an eye on it yourself.');
     var pct = Math.min(100, Math.round(100 * used / cap));
     return h('div', { class: 'stack', style: 'margin-top:10px' },
-      h('div', { class: 'small muted num' }, money(used) + ' of $' + cap.toLocaleString() + ' used ' + ({ quarter: 'this quarter', month: 'this month', cycle: 'this cycle', year: 'this year' }[period] || '') + ' (from purchases you logged)'),
+      h('div', { class: 'small muted num' }, money(used) + ' of $' + cap.toLocaleString() + ' used ' + ({ quarter: 'this quarter', month: 'this month', cycle: 'this cycle', year: 'this year' }[period] || '')),
       h('div', { class: 'prog' + (pct >= 100 ? ' full' : '') }, h('i', { style: 'width:' + pct + '%' })));
   }
 
@@ -2273,7 +2408,6 @@
       h('div', null, h('label', { class: 'lbl' }, 'What is it'), label),
       h('div', { class: 'grid2' }, h('div', null, h('label', { class: 'lbl' }, 'Spend needed ($)'), target), h('div', null, h('label', { class: 'lbl' }, 'Spent so far ($)'), progress)),
       h('div', null, h('label', { class: 'lbl' }, 'Deadline (optional)'), deadline),
-      h('p', { class: 'small muted' }, 'Purchases you log with "I used it" count toward it automatically.'),
       h('button', { class: 'btn primary block', onclick: function () {
         g.label = label.value.trim() || 'Spend goal'; g.target = parseFloat(target.value) || 0; g.progress = parseFloat(progress.value) || 0; g.deadline = deadline.value; g.done = g.progress >= g.target && g.target > 0;
         if (isNew) entry.goals.push(g);
@@ -2316,6 +2450,13 @@
       var anyVia = rows.some(function (r) { return r.via; });
       sec.appendChild(h('p', { class: 'small muted' }, 'Each dot is your best card there, from a plain 1% card (weak) to the best card anyone can get (great).' + (anyVia ? ' An asterisk means only with the company named: go there and you get that rate; anywhere else of that kind you get less.' : '') + ' Tap a row for the best cards.'));
       root.appendChild(sec);
+    }
+
+    else {
+      root.appendChild(h('div', { class: 'section' }, h('h2', null, 'How your wallet does'),
+        h('p', { class: 'muted' }, 'Add the cards you carry and this screen grades them, weak to great, at each kind of place.'),
+        h('button', { class: 'btn primary block', onclick: function () { openAddCards(!state.onboarded); } }, 'Choose my cards')));
+      return;
     }
 
     // 2. The best sign-up offers for this person: ranked by what the bonus is worth to them (cash,
@@ -2433,8 +2574,10 @@
     nodes.push(note);
     function draw() {
       clear(ul);
-      var banks = state.prefs.banks || [];
-      var list = all.filter(function (r) { return !banks.length || banks.indexOf(r.card.issuer) >= 0; }).slice(0, 10);
+      // A bank picked on another screen only narrows this list if it has a card in it; otherwise the list
+      // would come up empty with no chip lit to explain why. A card the person holds always stays.
+      var banks = (state.prefs.banks || []).filter(function (b) { return all.some(function (r) { return r.card.issuer === b; }); });
+      var list = all.filter(function (r) { return !banks.length || r.mine || banks.indexOf(r.card.issuer) >= 0; }).slice(0, 10);
       if (!list.length) ul.appendChild(h('li', null, h('p', { class: 'hint', style: 'padding:14px' }, 'None from ' + (banks.length > 1 ? 'those banks' : 'that bank') + ' here.')));
       // Ties share a rank (1, 1, 3), and when a card you hold is at the top, it says you are set.
       var top = list[0], mineTop = top && top.mine ? top : null;
@@ -2535,7 +2678,7 @@
     root.appendChild(ts);
 
     var ds = h('div', { class: 'section' }, h('h2', null, 'Card data'));
-    ds.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Checked ' + fmtLongDate(data.verified)), h('span', null, data.cards.length + ' cards, ' + data.merchants.length + ' stores. Rates come from the issuers’ own pages, which are checked for changes every day.')),
+    ds.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Updated ' + fmtLongDate(data.version || data.verified)), h('span', null, data.cards.length + ' cards, ' + data.merchants.length + ' stores. Rates come from the issuers’ own pages, which are checked for changes every day.')),
       PREVIEW ? null : h('button', { class: 'btn', onclick: function () {
         toast('Checking for new data');
         var before = data.version;
@@ -2553,11 +2696,20 @@
       } }, 'Refresh')));
     root.appendChild(ds);
 
-    var ms = h('div', { class: 'section' }, h('h2', null, 'Move to another phone'), h('p', { class: 'small muted' }, 'Your cards and settings live only on this phone. Copy a setup code here and paste it on the other one.'));
+    var ms = h('div', { class: 'section' }, h('h2', null, 'Move to another phone'), h('p', { class: 'small muted' }, (NATIVE && NATIVE.platform !== 'ios' ? 'Your cards and settings live on this phone and in your phone\u2019s own Google backup, which brings them to a new phone on its own. To move them by hand, copy' : 'Your cards and settings live only on this phone. Copy') + ' a setup code here and paste it on the other one.'));
     var codeArea = h('textarea', { class: 'field', rows: '3', placeholder: 'Paste a setup code', 'aria-label': 'Setup code' });
     ms.appendChild(h('div', { class: 'grid2' },
       h('button', { class: 'btn', onclick: function () { var code = exportCode(); codeArea.value = code; copyText(code).then(function () { toast('Setup code copied'); }, function () { toast('Code is in the box below. Select and copy it.'); }); } }, 'Copy my setup code'),
-      h('button', { class: 'btn', onclick: function () { if (importCode(codeArea.value)) { toast('Setup loaded'); renderAll(); } else toast('That code did not work'); } }, 'Load a setup code')));
+      h('button', { class: 'btn', onclick: function () {
+        function load() { if (importCode(codeArea.value)) { toast('Setup loaded'); renderAll(); } else toast('That code did not work'); }
+        // A code replaces the whole wallet, so with cards already here it asks first.
+        if (!state.wallet.length || !/^\s*WC1\./.test(codeArea.value)) { load(); return; }
+        var code = codeArea.value;
+        openSheet('Replace your cards?', [
+          h('p', null, 'Loading a setup code replaces the ' + (state.wallet.length === 1 ? 'card' : state.wallet.length + ' cards') + ' and settings on this phone with the ones in the code.'),
+          h('button', { class: 'btn primary block', onclick: function () { closeSheet(); if (importCode(code)) { toast('Setup loaded'); renderAll(); } else toast('That code did not work'); } }, 'Replace them'),
+          h('button', { class: 'btn block', onclick: closeSheet }, 'Keep what I have')]);
+      } }, 'Load a setup code')));
     ms.appendChild(codeArea);
     root.appendChild(ms);
 
@@ -2577,7 +2729,7 @@
     root.appendChild(as);
   }
   function confirmReset() {
-    openSheet('Erase everything?', [h('p', null, 'This removes your cards, goals and logged purchases from this phone. Card data comes back on the next load.'),
+    openSheet('Erase everything?', [h('p', null, 'This removes your cards, goals and settings from this phone' + (NATIVE && NATIVE.platform !== 'ios' ? ', and from your Google backup the next time the phone backs up' : '') + '. The card list itself stays.'),
       h('button', { class: 'btn danger block', onclick: function () {
         try { localStorage.removeItem(STATE_KEY); } catch (e) { }
         forgetPlaces(); state = loadState();
@@ -2610,7 +2762,12 @@
   function bind() {
     document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { showView(b.getAttribute('data-view')); }); });
     document.getElementById('btn-start').addEventListener('click', function () { openAddCards(true); });
-    document.getElementById('btn-locate').addEventListener('click', function () { showView('pay'); askMap(function () { renderBanner(); relocate(); }); });
+    document.getElementById('btn-locate').addEventListener('click', function () {
+      showView('pay');
+      // With no cards there is nothing to answer with, so the pin does not ask for the phone's position yet.
+      if (!state.wallet.length) { toast('Add your cards first. Then it can find the store.'); return; }
+      askMap(function () { renderBanner(); relocate(); });
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hiddenAt = Date.now(); return; }
@@ -2695,7 +2852,13 @@
   }
 
   Promise.all([loadData(), loadNativeState()]).then(function () {
-    if (!data) { document.getElementById('view-pay').innerHTML = '<div class="empty"><h2>Could not load card data</h2><p class="muted">Check your connection and reload.</p></div>'; if (NATIVE) NATIVE.ready(); return; }
+    if (!data) {
+      var pay = document.getElementById('view-pay'); clear(pay);
+      pay.appendChild(h('div', { class: 'empty' }, h('h2', null, 'Could not load the card list'), h('p', { class: 'muted' }, 'Check your connection, then try again.'),
+        h('button', { class: 'btn primary', onclick: function () { location.reload(); } }, 'Try again')));
+      if (NATIVE) NATIVE.ready();
+      return;
+    }
     start();
   });
 })();

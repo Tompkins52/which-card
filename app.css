@@ -192,6 +192,14 @@ main { padding-block: 6px 14px; }
 .quick button .qi { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--tint, var(--accent)) 15%, var(--surface)); color: var(--tint, var(--accent)); }
 .quick button svg { width: 17px; height: 17px; }
 .quick button:active { transform: scale(.96); }
+/* On a narrow phone three chips would end flush with the edge and hide that the row goes on; a little
+   tighter, and the fourth one shows its face. */
+@media (max-width: 365px) {
+  .quick { gap: 5px; }
+  .quick button { gap: 4px; padding: 5px 8px 5px 5px; font-size: .84rem; }
+  .quick button .qi { width: 24px; height: 24px; }
+  .quick button svg { width: 15px; height: 15px; }
+}
 
 .seg { display: inline-flex; background: var(--surface-2); border-radius: 14px; padding: 3px; flex: none; }
 .seg button { padding: 9px 12px; border-radius: 11px; font-size: .85rem; font-weight: 620; color: var(--muted); display: flex; align-items: center; gap: 4px; }
@@ -234,6 +242,13 @@ main { padding-block: 6px 14px; }
 .flags { display: flex; flex-wrap: wrap; gap: 6px; }
 .flag { font-size: .8rem; font-weight: 620; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--fg); }
 .flag.warn { background: var(--warn-bg); color: var(--warn); }
+/* A warning that can be acted on (activate this quarter's bonus) is a button with a chevron. */
+button.flag.tap { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 7px 8px 7px 12px; text-align: left; border: 1px solid currentColor; }
+button.flag.tap svg { flex: none; width: 14px; height: 14px; }
+/* No card in the wallet works at this store: the same place on the screen, with no card, hat or rate. */
+.winner.none { display: block; padding: 14px 2px 6px; }
+.winner.none .rate { margin-top: 6px; font-size: 1rem; line-height: 1.3; }
+.winner.none .rate small { margin-top: 0; font-size: .95rem; color: var(--bad); }
 .flag.bad { background: var(--bad-bg); color: var(--bad); }
 .flag.good { background: var(--good-bg); color: var(--good); }
 
@@ -248,8 +263,8 @@ main { padding-block: 6px 14px; }
 .scale-row .qi { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--tint, var(--accent)) 15%, var(--surface)); color: var(--tint, var(--accent)); }
 .scale-row .qi svg { width: 15px; height: 15px; }
 .scale-row .nm { min-width: 0; font-size: .88rem; font-weight: 680; line-height: 1.15; }
-.scale-row .nm small { display: block; margin-top: 1px; font-size: .68rem; font-weight: 600; color: var(--muted); }
-.scale-row .nm small.warn { color: var(--gold); font-weight: 720; }
+.scale-row .nm small { display: block; margin-top: 1px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.scale-row .nm small.warn { color: var(--warn); font-weight: 720; }
 .scale-row .nm small.via { color: var(--accent); font-weight: 700; }
 .scale-row > svg { width: 14px; height: 14px; color: var(--muted); }
 .scale-rate { text-align: right; font-size: 1.15rem; font-weight: 820; font-stretch: 72%; }
@@ -333,8 +348,14 @@ button.strip:focus-visible { outline: 3px solid var(--gold); outline-offset: -3p
 .strip .rot.on .act { color: #1E7A43; }
 .strip .rot .act svg { width: 11px; height: 11px; }
 .pocket.fill li[data-room="line"] .strip .rot { display: none; }
-.pocket.fill .strip.has-rot .chip { top: auto; bottom: 20px; }
+.pocket.fill .strip.has-rot .chip, .pocket.fill .strip.has-warn .chip { top: auto; bottom: 20px; }
 .pocket.fill li[data-room="card"] .strip .rot { white-space: normal; }
+/* A short strip has room for the name and one more line. The quarter's line or a warning takes it; the
+   plain "why" steps aside (the rate is already on the right). A warning also outranks the quarter's line. */
+.pocket.fill li[data-room="why"] .strip.has-rot .n .why, .pocket.fill li[data-room="why"] .strip.has-warn .n .why { display: none; }
+.strip.has-warn .rot { display: none; }
+/* The warning keeps a line of its own under the name, whatever else is hidden around it. */
+.pocket.fill .strip .n .warn, .pocket.fill .strip .n .bad { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .strip .n .bad { color: #B42318; }
 .strip .r { text-align: right; font-weight: 820; font-stretch: 74%; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .strip .r small { display: block; margin-top: 3px; font-weight: 620; font-stretch: 100%; font-size: .8rem; opacity: .9; }
@@ -397,6 +418,8 @@ button.link { all: unset; cursor: pointer; color: var(--accent); font-weight: 65
 .card-list .no-match .hint { margin: 0; text-align: center; }
 .card-row b { display: block; font-size: .96rem; font-weight: 680; }
 .card-row span { display: block; color: var(--muted); font-size: .82rem; }
+/* The name sits inside a span too; it keeps the page's own ink, not the muted gray of the line under it. */
+.card-row b, .opt b { color: var(--fg); }
 .card-row .add { font-weight: 720; color: var(--accent); }
 .card-row.in { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .card-row.in .add { color: var(--good); }

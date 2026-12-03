@@ -546,6 +546,15 @@ with sync_playwright() as p:
     page.click('.tabs button[data-view="more"]')
     page.fill('textarea[aria-label="Setup code"]', code)
     page.click('button:has-text("Load a setup code")')
+    # With cards already on this phone it asks before replacing them; "Keep what I have" changes nothing.
+    page.wait_for_selector('.sheet button:has-text("Keep what I have")', timeout=4000)
+    before = page.evaluate('localStorage.getItem("whichcard.state.v1")')
+    page.click('.sheet button:has-text("Keep what I have")')
+    page.wait_for_timeout(300)
+    check(not page.locator('.sheet').count() and page.evaluate('localStorage.getItem("whichcard.state.v1")') == before,
+          'a setup code asks before replacing the cards on this phone, and "Keep what I have" changes nothing')
+    page.click('button:has-text("Load a setup code")')
+    page.click('.sheet button:has-text("Replace them")')
     page.wait_for_timeout(1500)
     st = page.evaluate('JSON.parse(localStorage.getItem("whichcard.state.v1"))')
     check(st['prefs']['location'] is False and not asked, 'a setup code from a phone with location on does not turn it on here')

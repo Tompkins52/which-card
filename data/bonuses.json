@@ -79,7 +79,7 @@
    "months": 0,
    "annualFee": 0,
    "firstYearFeeWaived": false,
-   "notes": "Amazon gift card, not cash; no spending requirement. Requires an eligible Prime membership. Limited-time $200 to $250 offers appear around Prime Day events (the last was $200 through July 9, 2026). Issuer page blocked automated reading, so the amount comes from The Points Guy and Forbes Advisor (Oct 2, 2026).",
+   "notes": "Amazon gift card, not cash; no spending requirement. Requires an eligible Prime membership. Limited-time $200 to $250 offers appear around Prime Day events (the last was $200 through July 9, 2026). The amount comes from The Points Guy and Forbes Advisor, not from Chase's own page (Oct 2, 2026).",
    "sourceUrl": "https://www.amazon.com/dp/B07984JN3L",
    "sourceUrls": [
     "https://www.thepointsguy.com/credit-cards/prime-visa-best-offers/",
@@ -166,7 +166,7 @@
    "months": 6,
    "annualFee": 325,
    "firstYearFeeWaived": false,
-   "notes": "Offer amount is personalized and shown at application; not everyone sees 100,000. Once-per-lifetime rule. Issuer page does not display the offer to logged-out readers; amount confirmed by The Points Guy (Aug 2026) and Bankrate (Sept 10, 2026).",
+   "notes": "Offer amount is personalized and shown at application; not everyone sees 100,000. Once-per-lifetime rule. Amex shows the offer only when you apply; the amount is from The Points Guy (Aug 2026) and Bankrate (Sept 10, 2026).",
    "sourceUrl": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
    "sourceUrls": [
     "https://thepointsguy.com/credit-cards/amex-gold-current-offer/",
@@ -300,7 +300,7 @@
    "months": 3,
    "annualFee": 395,
    "firstYearFeeWaived": false,
-   "notes": "Standard offer since late 2025. Not eligible if you received a Venture X bonus in the past 48 months. Issuer page did not display the bonus to logged-out readers; confirmed by NerdWallet (Sept 14, 2026) and Upgraded Points.",
+   "notes": "Standard offer since late 2025. Not eligible if you received a Venture X bonus in the past 48 months. Capital One's page does not show the bonus until you sign in; confirmed by NerdWallet (Sept 14, 2026) and Upgraded Points.",
    "sourceUrl": "https://www.capitalone.com/credit-cards/venture-x/",
    "sourceUrls": [
     "https://www.nerdwallet.com/reviews/credit-cards/capital-one-venture-x",
@@ -349,7 +349,7 @@
    "months": 6,
    "annualFee": 0,
    "firstYearFeeWaived": false,
-   "notes": "Bonus points are not available if you received a new account bonus for this card in the past 48 months. Issuer page shows blank offer placeholders to logged-out readers; amount confirmed by NerdWallet, Bankrate and The Points Guy.",
+   "notes": "Bonus points are not available if you received a new account bonus for this card in the past 48 months. Citi's page does not show the amount until you sign in; confirmed by NerdWallet, Bankrate and The Points Guy.",
    "sourceUrl": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
    "sourceUrls": [
     "https://www.nerdwallet.com/reviews/credit-cards/citi-double-cash",
@@ -387,7 +387,7 @@
    "months": 3,
    "annualFee": 95,
    "firstYearFeeWaived": false,
-   "notes": "On the low end of past offers (75,000 has been offered). 48-month rule for Strata Premier and Premier bonuses. Issuer page shows blank placeholders to logged-out readers; confirmed by Bankrate (Oct 20, 2026) and One Mile at a Time (Oct 12, 2026).",
+   "notes": "On the low end of past offers (75,000 has been offered). 48-month rule for Strata Premier and Premier bonuses. Citi's page does not show the amount until you sign in; confirmed by Bankrate (Oct 20, 2026) and One Mile at a Time (Oct 12, 2026).",
    "sourceUrl": "https://www.citi.com/credit-cards/citi-strata-premier-credit-card",
    "sourceUrls": [
     "https://www.bankrate.com/credit-cards/reviews/citi-strata-premier-card/",
@@ -476,7 +476,7 @@
    "months": 3,
    "annualFee": 0,
    "firstYearFeeWaived": false,
-   "notes": "Must apply online; the spending window is 90 days. Bank of America at times advertises a first-year double cash back offer on a separate promotion page that could not be read.",
+   "notes": "Must apply online; the spending window is 90 days. Bank of America at times advertises a first-year double cash back offer on a separate page; check for it before you apply.",
    "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
    "verified": "2026-10-28",
    "confidence": "high"
