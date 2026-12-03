@@ -2026,7 +2026,7 @@
     var rows = [];
     if (card.rotating) rows.push([rateText(card.rotating.rate, unit), 'Rotating categories', 'Changes each quarter' + (card.rotating.cap ? ', up to $' + card.rotating.cap.toLocaleString() + ' per quarter' : '')]);
     if (card.choice) {
-      rows.push([rateText(card.choice.rate, unit), card.choice.auto ? 'Your top category each billing cycle (automatic)' : (card.choice.slots > 1 ? 'Categories you choose' : 'A category you choose'), card.choice.cap ? 'Up to $' + card.choice.cap.toLocaleString() + ' per ' + (card.choice.capPeriod === 'month' || card.choice.capPeriod === 'cycle' ? 'billing cycle' : card.choice.capPeriod) : '']);
+      rows.push([rateText(card.choice.rate, unit), card.choice.auto ? (card.choice.slots > 1 ? 'Your top ' + card.choice.slots + ' categories each billing cycle (automatic)' : 'Your top category each billing cycle (automatic)') : (card.choice.slots > 1 ? 'Categories you choose' : 'A category you choose'), card.choice.cap ? 'Up to $' + card.choice.cap.toLocaleString() + ' per ' + (card.choice.capPeriod === 'month' || card.choice.capPeriod === 'cycle' ? 'billing cycle' : card.choice.capPeriod) : '']);
       if (card.choice.secondTier) rows.push([rateText(card.choice.secondTier.rate, unit), card.choice.secondTier.categories.map(function (c) { return cat(c).name; }).join(', '), card.choice.secondTier.sharesCap ? 'Shares the cap above' : '']);
     }
     (card.earn || []).slice().sort(function (a, b) { return (a.merchant ? 1 : 0) - (b.merchant ? 1 : 0) || b.rate - a.rate; }).forEach(function (r) {
@@ -2092,8 +2092,10 @@
 
     // Choice categories
     if (card.choice && inWallet) {
-      var cb = h('div', { class: 'box' }, h('h3', null, card.choice.auto ? 'The category you give this card' : 'Your ' + (card.choice.slots > 1 ? 'categories' : 'category')));
-      if (card.choice.auto) cb.appendChild(h('p', { class: 'small', style: 'margin-bottom:8px' }, 'The issuer pays ' + rateText(card.choice.rate, unit) + ' on whichever eligible category you spend the most in each billing cycle, up to the cap. The trick is to use the card for one category only. Pick that category here so the app sends only that spending to it.'));
+      var cb = h('div', { class: 'box' }, h('h3', null, card.choice.auto ? (card.choice.slots > 1 ? 'The categories you give this card' : 'The category you give this card') : 'Your ' + (card.choice.slots > 1 ? 'categories' : 'category')));
+      if (card.choice.auto) cb.appendChild(h('p', { class: 'small', style: 'margin-bottom:8px' }, card.choice.slots > 1
+        ? 'The issuer pays ' + rateText(card.choice.rate, unit) + ' on the ' + card.choice.slots + ' eligible categories you spend the most in each billing cycle, up to the cap. Pick the ' + card.choice.slots + ' you use this card for so the app sends that spending to it.'
+        : 'The issuer pays ' + rateText(card.choice.rate, unit) + ' on whichever eligible category you spend the most in each billing cycle, up to the cap. The trick is to use the card for one category only. Pick that category here so the app sends only that spending to it.'));
       {
         entry.choices = entry.choices || [];
         var opts = h('div', { class: 'chips', style: 'flex-wrap:wrap' });
@@ -2105,7 +2107,7 @@
             saveState(); openCardDetail(cardId, back);
           } }, E.categoryById(data, o) ? cat(o).name : (E.merchantById(data, o) || { name: o }).name));
         });
-        cb.appendChild(h('p', { class: 'small muted', style: 'margin-bottom:8px' }, 'Pick ' + card.choice.slots + ' for ' + rateText(card.choice.rate, unit) + '. Match what you set on the issuer site.'));
+        cb.appendChild(h('p', { class: 'small muted', style: 'margin-bottom:8px' }, 'Pick ' + card.choice.slots + ' for ' + rateText(card.choice.rate, unit) + '.' + (card.choice.auto ? '' : ' Match what you set on the issuer site.')));
         cb.appendChild(opts);
         var st2 = card.choice.secondTier;
         if (st2 && st2.slots) {
