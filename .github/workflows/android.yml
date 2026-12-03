@@ -1,8 +1,14 @@
 name: Android app
 
-# Builds the Google Play bundle (AAB) from the web app, signed with the upload key when the four
+# Builds the Google Play bundles (AAB) from the web app, signed with the upload key when the four
 # WITCHCARD_* secrets are set, and runs the debug build on an emulator: start, state file, backup round trip.
 # versionCode is 100 plus the run number (1 to 99 are hand builds), so every run is a new, higher version for Play.
+#
+# Two bundles come out of every run, the same app under two app IDs, because there are two Play listings:
+#   witch-card-<version>-<code>.aab           com.tompkinssoftwaresystems.witchcardapp   the paid listing (the real one)
+#   witch-card-testers-<version>-<code>.aab   com.tompkinssoftwaresystems.witchcard      the first listing, which Play
+#                                             fixed as a free app once testers had it; it stays for those testers only
+# Play refuses a bundle whose app ID is not the listing's, so the two cannot be swapped by mistake.
 
 on:
   push:
@@ -80,19 +86,53 @@ jobs:
             export WITCHCARD_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           fi
           chmod +x gradlew
-          ./gradlew bundleRelease assembleDebug --no-daemon -PversionCode=$((100 + ${{ github.run_number }})) -PversionName="$VERSION_NAME"
-          ls -la app/build/outputs/bundle/release/ app/build/outputs/apk/debug/
+          CODE=$((100 + ${{ github.run_number }}))
+          PAID=com.tompkinssoftwaresystems.witchcardapp
+          TESTERS=com.tompkinssoftwaresystems.witchcard
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT/paid" "$OUT/testers"
+          # The testers' listing first, set aside; then the paid listing.
+          ./gradlew bundleRelease assembleDebug --no-daemon -PappId=$TESTERS -PversionCode=$CODE -PversionName="$VERSION_NAME"
+          cp app/build/outputs/bundle/release/app-release.aab "$OUT/testers/witch-card-testers-$VERSION_NAME-$CODE.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT/testers/app-debug.apk"
+          ./gradlew bundleRelease assembleDebug --no-daemon -PversionCode=$CODE -PversionName="$VERSION_NAME"
+          cp app/build/outputs/bundle/release/app-release.aab "$OUT/paid/witch-card-$VERSION_NAME-$CODE.aab"
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT/paid/app-debug.apk"
+          ls -la "$OUT/paid" "$OUT/testers"
+          # Each file must carry its own listing's app ID and not the other's. The file provider's name is the app ID
+          # plus ".fileprovider", and it is readable in both the bundle's and the debug app's manifest.
+          AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          has() { local n; n="$(unzip -p "$1" "$2" | grep -a -c -F "$3" || true)"; [ "${n:-0}" -gt 0 ]; }
+          check() { # folder, bundle name, its app ID, the other app ID
+            local aab="$OUT/$1/$2" apk="$OUT/$1/app-debug.apk" id
+            has "$aab" base/manifest/AndroidManifest.xml "$3.fileprovider" || { echo "::error::$2 does not carry the app ID $3"; exit 1; }
+            if has "$aab" base/manifest/AndroidManifest.xml "$4.fileprovider"; then echo "::error::$2 carries the other listing's app ID $4"; exit 1; fi
+            id="$("$AAPT" dump packagename "$apk")"
+            [ "$id" = "$3" ] || { echo "::error::the $1 debug app has the app ID $id, expected $3"; exit 1; }
+            echo "ok    $2 and its debug app are $3"
+          }
+          check paid "witch-card-$VERSION_NAME-$CODE.aab" "$PAID" "$TESTERS"
+          check testers "witch-card-testers-$VERSION_NAME-$CODE.aab" "$TESTERS" "$PAID"
           if [ -n "$KS_B64" ]; then
-            jarsigner -verify app/build/outputs/bundle/release/app-release.aab && echo "Signed with the upload key: ready for Play Console."
+            jarsigner -verify "$OUT/paid/witch-card-$VERSION_NAME-$CODE.aab" && jarsigner -verify "$OUT/testers/witch-card-testers-$VERSION_NAME-$CODE.aab" && echo "Both bundles are signed with the upload key: ready for Play Console."
           else
-            echo "::warning::No WITCHCARD_* secrets, so the bundle is unsigned. Sign it with jarsigner and the upload key before Play Console (see native/README.md)."
+            echo "::warning::No WITCHCARD_* secrets, so the bundles are unsigned. Sign them with jarsigner and the upload key before Play Console (see native/README.md)."
           fi
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
 
-      - name: Keep the bundle
+      - name: Keep the paid listing's bundle
         uses: actions/upload-artifact@v4
         with:
           name: witch-card-${{ env.VERSION_NAME }}-${{ github.run_number }}-aab
-          path: native/android/app/build/outputs/bundle/release/app-release.aab
+          path: ${{ runner.temp }}/out/paid/witch-card-${{ env.VERSION_NAME }}-${{ env.CODE }}.aab
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Keep the testers' listing's bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: witch-card-testers-${{ env.VERSION_NAME }}-${{ github.run_number }}-aab
+          path: ${{ runner.temp }}/out/testers/witch-card-testers-${{ env.VERSION_NAME }}-${{ env.CODE }}.aab
           if-no-files-found: error
           retention-days: 90
 
@@ -100,7 +140,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: witch-card-debug-apk
-          path: native/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ runner.temp }}/out/paid/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Keep the testers' debug app for the emulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: witch-card-testers-debug-apk
+          path: ${{ runner.temp }}/out/testers/app-debug.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -112,9 +160,14 @@ jobs:
       fail-fast: false
       matrix:
         # 34 is the Android the shell was first checked on; 36 is current Android, where the app runs under the
-        # system bars and the WebView is newer, which is what testers' phones have.
+        # system bars and the WebView is newer, which is what people's phones have. The testers' listing's build
+        # differs only in its app ID, so it gets one run on current Android.
         api: [34, 36]
-    name: emulator (Android API ${{ matrix.api }})
+        listing: [paid]
+        include:
+          - api: 36
+            listing: testers
+    name: emulator (Android API ${{ matrix.api }}, ${{ matrix.listing }} listing)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -126,7 +179,7 @@ jobs:
           java-version: "21"
       - uses: actions/download-artifact@v4
         with:
-          name: witch-card-debug-apk
+          name: ${{ matrix.listing == 'testers' && 'witch-card-testers-debug-apk' || 'witch-card-debug-apk' }}
           path: apk
       - name: Enable KVM
         run: |
@@ -135,6 +188,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Run the app on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SMOKE_PKG: ${{ matrix.listing == 'testers' && 'com.tompkinssoftwaresystems.witchcard' || 'com.tompkinssoftwaresystems.witchcardapp' }}
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
@@ -147,6 +202,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-run-${{ github.run_number }}-api${{ matrix.api }}
+          name: emulator-run-${{ github.run_number }}-api${{ matrix.api }}-${{ matrix.listing }}
           path: native/smoke/out
           if-no-files-found: ignore

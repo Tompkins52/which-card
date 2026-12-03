@@ -5,7 +5,10 @@
 # Used by .github/workflows/android.yml. Usage: smoke.sh path/to/app-debug.apk
 set -euo pipefail
 APK="$1"
-PKG=com.tompkinssoftwaresystems.witchcard
+# The app ID under test: the paid listing's unless SMOKE_PKG names the testers' listing. The activity class is the
+# same in both, because only the app ID differs between the two bundles.
+PKG="${SMOKE_PKG:-com.tompkinssoftwaresystems.witchcardapp}"
+ACTIVITY=com.tompkinssoftwaresystems.witchcardapp.MainActivity
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${SMOKE_OUT:-$HERE/out}"
 mkdir -p "$OUT"
@@ -23,7 +26,7 @@ in_front() { adb shell dumpsys activity activities 2>/dev/null | grep -q "Resume
 launch() {
   local n
   for n in 1 2 3; do
-    adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
+    adb shell am start -W -n "$PKG/$ACTIVITY" > /dev/null
     sleep "${1:-10}"
     in_front && return 0
     echo "      (the app was not in front after start $n; starting it again)"

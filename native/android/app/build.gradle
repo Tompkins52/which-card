@@ -1,10 +1,13 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.tompkinssoftwaresystems.witchcard"
+    namespace = "com.tompkinssoftwaresystems.witchcardapp"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tompkinssoftwaresystems.witchcard"
+        // The Google Play listing this build belongs to. The default is the paid listing. The first listing,
+        // which Play fixed as a free app when it went to testers, is built with
+        // -PappId=com.tompkinssoftwaresystems.witchcard and is only for those testers.
+        applicationId (project.hasProperty('appId') ? project.appId : "com.tompkinssoftwaresystems.witchcardapp")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes these in (-PversionCode=... -PversionName=...); a local build gets the defaults.

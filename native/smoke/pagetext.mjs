@@ -6,7 +6,7 @@
 import { execSync } from "node:child_process";
 
 const args = process.argv.slice(2);
-const pkg = args[0] && !args[0].startsWith("--") ? args[0] : "com.tompkinssoftwaresystems.witchcard";
+const pkg = args[0] && !args[0].startsWith("--") ? args[0] : "com.tompkinssoftwaresystems.witchcardapp";
 const evalAt = args.indexOf("--eval");
 const expression = evalAt >= 0 ? args.slice(evalAt + 1).join(" ") : "location.href + '\\n' + document.body.innerText";
 const sh = (c) => execSync(c, { encoding: "utf8" });

@@ -1,4 +1,4 @@
-package com.tompkinssoftwaresystems.witchcard;
+package com.tompkinssoftwaresystems.witchcardapp;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

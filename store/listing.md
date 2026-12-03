@@ -18,15 +18,17 @@ Compare grades your wallet at every kind of place, weak to great, and shows when
 
 Every perk on one screen. Credits, rotating categories, protections and what a point is worth, each with an Activated or Used switch and a link to the bank's own activation page.
 
-Add cards by name, never a number. Point the camera at a card and it reads the name on the front, on your phone; the picture is dropped right after. Or search the list of 229 cards from 25 banks, or add your own.
+Add cards by name, never a number. Point the camera at a card and it reads the name on the front, on your phone; the picture is dropped right after. Or search the list of more than 230 cards, or add your own. New cards and rate changes show up on their own, with no app update.
 
 Nothing leaves your phone. No account, no sign-in, no server of ours. Your wallet lives on your phone and in your phone's own Google backup. Where you are standing is looked up on OpenStreetMap, the open map, and is not kept anywhere.
 
 Nobody pays for a spot. No ads, no sponsors, no referral links. The card pictures are drawn by us, not the banks' artwork, because the sites that show the real ones get paid when you click, and this app does not. No magic. Just math.
 
-Made by Tompkins Software Systems LLC, an Illinois company. Support: tompkinssoftwaresystems.com/support
+99 cents once, for life. No subscription, ever. Nothing more to buy inside the app.
 
-**What's new (release notes, 500 max):** First release. Finds the store you are in and names the card to use there, ranks the rest of your wallet, grades it from weak to great by kind of place, shows every card's perks and activation on one screen, and reads a card's name with the camera. Free while in testing.
+Made by TSS, Tompkins Software Systems LLC. Support: tompkinssoftwaresystems.com/support
+
+**What's new (release notes, 500 max):** First release. Finds the store you are in and names the card to use there, ranks the rest of your wallet, grades it from weak to great by kind of place, shows every card's perks and activation on one screen, and reads a card's name with the camera.
 
 **Category:** Finance. **Tags:** credit cards, rewards, cash back, points. **Contact email:** admin@tompkinssoftwaresystems.com. **Website:** https://tompkinssoftwaresystems.com/witch-card/. **Privacy policy URL:** https://tompkinssoftwaresystems.com/privacy.html#witch-card
 
@@ -51,4 +53,4 @@ Made by Tompkins Software Systems LLC, an Illinois company. Support: tompkinssof
 - **Financial features:** the app shows which of the person's own credit cards earns the most at a store; it does not offer, sell, originate or move money, loans, cards or any financial product. Answer "My app doesn't provide any financial features" unless the form's definitions have widened; if it insists, the closest category is "Other" personal finance information.
 - **Data safety:** Location (approximate and precise) is used while the app is open, only to find the store the person is in: the phone's position is sent to the OpenStreetMap search services (overpass-api.de, overpass.private.coffee, overpass.kumi.systems, photon.komoot.io) in the request and is not stored by us or by the app beyond the stores it found, which stay on the phone for 30 days. Declare it as collected, optional (the app works without it), for app functionality, not shared for advertising, with encryption in transit (HTTPS), and that the person can turn it off in the app. Camera images are processed on the phone and discarded: not collected. No other data is collected; no analytics, no account, no advertising ID.
 - **Permissions used:** Location (store lookup, optional), Camera (card scanner, optional), Internet (map lookup and card data updates).
-- **Pricing on Play:** Free. The web app's "99 cents once" is not wired anywhere yet; when it is, it goes through Play Billing in the Android app (a one-time product) and the listing text changes.
+- **Pricing on Play:** Paid, $0.99, one time, United States. No in-app purchases and no Play Billing code: the price is the store's. The first listing (`com.tompkinssoftwaresystems.witchcard`) went to testers as a free app, and Play never lets a free app become paid, so the paid app is a second listing with its own app ID, `com.tompkinssoftwaresystems.witchcardapp`, created December 2, 2026. Set the price before anything is released on any track, testers included.
