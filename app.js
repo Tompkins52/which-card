@@ -29,17 +29,22 @@
   var onboarding = false;
 
   /* ---------- storage ---------- */
+  function plain(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  // A wallet entry is an object that names a card; a card added by hand is an object with an id.
+  function cleanWallet(w) { return Array.isArray(w) ? w.filter(function (e) { return plain(e) && typeof e.cardId === 'string'; }) : []; }
+  function cleanCustom(c) { return Array.isArray(c) ? c.filter(function (x) { return plain(x) && typeof x.id === 'string'; }) : []; }
   function loadState() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch (e) { s = null; }
-    s = s || {};
-    s.wallet = s.wallet || [];
-    s.prefs = s.prefs || {};
+    // Saved data is trusted only as far as its shape, so a damaged copy starts clean instead of blank.
+    if (!plain(s)) s = {};
+    s.wallet = cleanWallet(s.wallet);
+    if (!plain(s.prefs)) s.prefs = {};
     if (!s.prefs.priority) s.prefs.priority = 'cash';
     if (!s.prefs.payMethod) s.prefs.payMethod = 'card';
-    s.prefs.redeem = s.prefs.redeem || {};
-    s.customCards = s.customCards || [];
-    s.myPlaces = s.myPlaces || [];
+    if (!plain(s.prefs.redeem)) s.prefs.redeem = {};
+    s.customCards = cleanCustom(s.customCards);
+    s.myPlaces = Array.isArray(s.myPlaces) ? s.myPlaces.filter(plain) : [];
     mapRule(s);
     return s;
   }
@@ -93,10 +98,11 @@
     if (inline) { data = normalizeData(inline); return Promise.resolve(data); }
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); } catch (e) { cached = null; }
+    if (cached && !readable(cached)) cached = null;   // a saved list of the wrong shape is not used
     if (cached) data = normalizeData(cached);
     if (NATIVE) return loadAppData(cached);
     var fresh = fetchData().then(function (d) {
-      if (!d) return data;
+      if (!d || !readable(d)) return data;
       var changed = !cached || cached.cards.version !== d.cards.version;
       data = normalizeData(d);
       try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
@@ -316,12 +322,21 @@
   }
 
   /* ---------- sheet ---------- */
-  var swapping = false;
+  var swapping = false, sheetOpener = null;
+  // While a sheet is open, the page behind it is out of reach of the keyboard and of screen readers.
+  function behindSheet(off) {
+    ['header.top', 'main', 'nav.tabs'].forEach(function (sel) {
+      var el = document.querySelector(sel); if (!el) return;
+      if (off) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
   function openSheet(title, bodyNodes, opts) {
     opts = opts || {};
     stopCamera();
     var root = document.getElementById('sheet-root');
     var swap = swapping || !!root.querySelector('.sheet');
+    // The button that opened the first sheet gets the focus back when the last one closes.
+    if (!swap) { var from = document.activeElement; sheetOpener = from && from.matches && from.matches('button, a[href]') ? from : null; }
     clear(root);
     var body = h('div', { class: 'sheet-body' }, h('div', { class: 'wrap stack' }, bodyNodes));
     var sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
@@ -335,6 +350,9 @@
     if (swap) { sheet.classList.add('swap'); back.classList.add('swap'); }
     root.appendChild(back); root.appendChild(sheet);
     document.body.style.overflow = 'hidden';
+    sheet.setAttribute('tabindex', '-1');
+    behindSheet(true);
+    try { sheet.focus({ preventScroll: true }); } catch (e) { /* no focus options: leave focus where it is */ }
     return { sheet: sheet, body: body };
   }
   function closeSheet() {
@@ -347,6 +365,9 @@
       try { f(); } finally { swapping = false; }
       if (root.querySelector('.sheet') && root.querySelector('.sheet') !== sheet) return;  // another sheet took its place
     }
+    behindSheet(false);
+    var opener = sheetOpener; sheetOpener = null;
+    if (sheet && opener && document.contains(opener)) { try { opener.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     if (!sheet) { clear(root); return; }
     if (!motionOK()) { clear(root); return; }
     // The sheet glides down and the dimming lifts; it no longer counts as a sheet or catches taps.
@@ -404,7 +425,11 @@
       el.hidden = v !== name;
       if (v === name && changing) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
     });
-    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === name); });
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-view') === name;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     movePill(!changing);
     if (changing) { clearTimeout(enterTimer); enterTimer = setTimeout(function () { document.querySelectorAll('.view.enter').forEach(function (v) { v.classList.remove('enter'); }); }, 1600); }
     window.scrollTo(0, 0);
@@ -739,7 +764,16 @@
     requestAnimationFrame(step);
   }
 
+  // The answer is read out for screen readers when it changes. The first one is read with the page.
+  var saidAnswer = null;
   function renderAnswer() {
+    drawAnswer();
+    var w = document.querySelector('#view-pay .winner');
+    var text = w ? (w.innerText || w.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if (text && saidAnswer !== null && text !== saidAnswer) announce(text);
+    if (text) saidAnswer = text;
+  }
+  function drawAnswer() {
     var top = document.getElementById('answer-top'), mid = document.getElementById('answer-more'), root = document.getElementById('answer');
     clear(top); clear(mid); clear(root);
     var where = currentWhere();
@@ -1002,7 +1036,7 @@
       var aw = E.bestAnywhere(rc, state, data, new Date(), p.perTrip, p.trips);
       clear(top); clear(bottom);
       if (!aw) { box.hidden = true; return; }
-      var whereName = currentWhere().title;
+      var cw = currentWhere(), whereName = cw ? cw.title : cat('other').name.toLowerCase();  // nothing picked: everything else
       var b = aw.best, hi = aw.highestRate;
       var mineName = aw.mine ? (aw.mine.entry.nickname || aw.mine.card.name) : null;
       var win = b.gain >= 100;
@@ -1460,7 +1494,15 @@
     ctx.merchant = null; ctx.category = null; ctx.customName = ''; ctx.located = false;
     locate();
   }
-  function announce(text) { var live = document.getElementById('where-live'); if (live) { live.textContent = ''; setTimeout(function () { live.textContent = text; }, 50); } }
+  // Two things said in the same moment (the store, then the card to use there) are read as one line.
+  var sayNext = '', sayTimer = 0;
+  function announce(text) {
+    var live = document.getElementById('where-live'); if (!live) return;
+    sayNext = sayNext ? sayNext + ' ' + text : text;
+    live.textContent = '';
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(function () { live.textContent = sayNext; sayNext = ''; }, 50);
+  }
   function cancelLocate() {
     locateSeq++; locating = false; locatePrev = null;
     document.getElementById('btn-locate').classList.remove('busy');
@@ -2611,7 +2653,13 @@
   }
 
   /* ---------- More ---------- */
+  // A switch or an option redraws More; the page stays where it was instead of jumping to the top.
   function renderMore() {
+    var y = window.scrollY;
+    drawMore();
+    if (view === 'more' && y) window.scrollTo(0, y);
+  }
+  function drawMore() {
     var root = document.getElementById('view-more'); clear(root);
     var s = h('div', { class: 'section' }, h('h2', null, 'What matters most'));
     var opts = [['cash', 'Cash back', 'Every point counted at its cash value'], ['travel', 'Points and miles', 'Points valued at transfer-partner rates'], ['bonus', 'Earning a bonus', 'Cards with an unfinished goal go first']];
@@ -2745,7 +2793,7 @@
       code = (code || '').trim(); if (code.indexOf('WC1.') !== 0) return false;
       var obj = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
       if (!obj || !Array.isArray(obj.wallet)) return false;
-      state.wallet = obj.wallet; state.prefs = obj.prefs || state.prefs; state.prefs.redeem = state.prefs.redeem || {}; mapRule(state); state.customCards = obj.customCards || []; state.myPlaces = Array.isArray(obj.myPlaces) ? obj.myPlaces : state.myPlaces; state.onboarded = true; rebuildCards(); saveState(); return true;
+      state.wallet = cleanWallet(obj.wallet); state.prefs = plain(obj.prefs) ? obj.prefs : state.prefs; if (!plain(state.prefs.redeem)) state.prefs.redeem = {}; mapRule(state); state.customCards = cleanCustom(obj.customCards); state.myPlaces = Array.isArray(obj.myPlaces) ? obj.myPlaces : state.myPlaces; state.onboarded = true; rebuildCards(); saveState(); return true;
     } catch (e) { return false; }
   }
   function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); return Promise.reject(); }
@@ -2769,6 +2817,8 @@
       askMap(function () { renderBanner(); relocate(); });
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    // If a sheet ever goes away without closeSheet, the page must not stay out of reach.
+    document.addEventListener('pointerdown', function () { if (!document.querySelector('#sheet-root .sheet')) behindSheet(false); }, true);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (NATIVE && Date.now() - liveCheckedAt > LIVE_AGAIN) refreshLive();  // a phone app can stay open for days

@@ -47,7 +47,7 @@ SEED = """(ids) => {
   localStorage.clear();
   localStorage.setItem('whichcard.state.v1', JSON.stringify({ wallet, customCards: [], trips: {}, dismissed,
     prefs: { priority: 'cash', payMethod: 'card', redeem: {}, theme: 'light', location: true, showAnywhere: true },
-    disclaimed: true, onboarded: true, locationAsked: true }));
+    disclaimed: true, onboarded: true, locationAsked: true, mapOK: true }));
 }"""
 
 # (file, where the phone stands, what to do after the store is found, the caption)
@@ -164,6 +164,8 @@ def captioned(b):
 
 
 def icon_and_feature(b):
+    # The middle of the feature graphic stays empty sky: with a video on the listing, Play draws its
+    # play button there, on top of this picture.
     from PIL import Image
     Image.open(os.path.join(ROOT, 'native', 'assets', 'icon-only.png')).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'icon-512.png'))
     print('store/icon-512.png')
@@ -172,15 +174,15 @@ def icon_and_feature(b):
     html = '<html><head><style>' + font_css() + """
       body { width: 1024px; height: 500px; background: @SKY; position: relative; overflow: hidden; color: #F3F1F6; }
       i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #FFE9B8; opacity: .6; }
-      .moon { position: absolute; left: 610px; top: 36px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #FFD67E, #FDBD4C 58%, #EDA32C); box-shadow: 0 0 60px rgba(253,189,76,.35); }
-      .witch { position: absolute; left: 560px; top: 120px; width: 210px; }
-      .name { position: absolute; left: 56px; top: 118px; font-size: 84px; font-weight: 820; font-stretch: 106%; letter-spacing: -0.025em; line-height: 1; }
-      .tag { position: absolute; left: 58px; top: 232px; font-size: 30px; font-weight: 500; color: rgba(243,241,246,0.84); line-height: 1.3; width: 440px; }
+      .moon { position: absolute; left: 630px; top: 30px; width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #FFD67E, #FDBD4C 58%, #EDA32C); box-shadow: 0 0 60px rgba(253,189,76,.35); }
+      .witch { position: absolute; left: 598px; top: 128px; width: 176px; }
+      .name { position: absolute; left: 56px; top: 86px; font-size: 100px; font-weight: 820; font-stretch: 106%; letter-spacing: -0.025em; line-height: .94; }
+      .tag { position: absolute; left: 58px; top: 300px; font-size: 27px; font-weight: 500; color: rgba(243,241,246,0.84); line-height: 1.3; width: 330px; }
       .phone { position: absolute; right: 36px; top: 60px; width: 220px; height: 486px; border-radius: 30px; background: #121114; padding: 9px; box-shadow: 0 30px 80px rgba(0,0,0,0.5); transform: rotate(-5deg); }
       .phone img { width: 202px; height: 468px; border-radius: 22px; display: block; object-fit: cover; object-position: top; }
     </style></head><body>@STARS
       <div class="moon"></div><img class="witch" src="@WITCH">
-      <div class="name">Witch Card</div>
+      <div class="name">Witch<br>Card</div>
       <div class="tag">Which of your cards to use, where you are standing.</div>
       <div class="phone"><img src="@SHOT"></div>
     </body></html>""".replace('@SKY', SKY).replace('@STARS', STARS).replace('@WITCH', witch).replace('@SHOT', shot)

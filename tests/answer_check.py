@@ -1,5 +1,6 @@
 """The answer when the plain case does not hold: a store that takes none of your cards, and a rotating
-bonus before and after the bank's activation date. Also the two undo paths (a removed card, a setup code).
+bonus before and after the bank's activation date. Also undo for a removed card, sheets and focus, damaged
+saved data, and More keeping its place.
 Run from the repo root: python3 tests/answer_check.py"""
 import functools
 import http.server
@@ -154,6 +155,64 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     c = page.inner_text('#view-offers')
     check('Choose my cards' in c, 'Compare with no cards offers "Choose my cards"')
+    ctx.close()
+
+    # 6. "Best cards" works before any store or kind is picked, and a sheet takes the page with it.
+    ctx, page = open_app(FLEX, '')
+    before = len(errors)
+    page.click('.pocket-label .more')
+    page.wait_for_selector('.sheet')
+    page.wait_for_timeout(400)
+    check('Ranked by what each card earns' in page.inner_text('.sheet') and len(errors) == before, '"Best cards" opens with no store or kind picked')
+    BEHIND = "['header.top', 'main', 'nav.tabs'].map(s => document.querySelector(s).hasAttribute('inert'))"
+    check(all(page.evaluate(BEHIND)) and page.evaluate("document.activeElement.classList.contains('sheet')"),
+          'with a sheet open, focus is in it and the page behind is out of reach')
+    page.click('.sheet .close')
+    page.wait_for_timeout(500)
+    check(not any(page.evaluate(BEHIND)) and 'Best cards' in page.evaluate("document.activeElement.textContent || ''"),
+          'closing it gives the page back, with focus on the button that opened it')
+    ctx.close()
+
+    # 7. Damaged saved data starts clean instead of leaving a blank screen.
+    for bad, what in [('5', 'a number'),
+                      ('{"wallet":[null,{"cardId":"chase-freedom-flex"}],"prefs":7,"customCards":[null],"disclaimed":true,"onboarded":true}',
+                       'a wallet holding an empty entry and settings that are a number')]:
+        c2 = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+        pg = c2.new_page()
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.goto(BASE + 'README.md', wait_until='domcontentloaded')
+        pg.evaluate('t => { localStorage.clear(); localStorage.setItem("whichcard.state.v1", t); }', bad)
+        pg.goto(BASE, wait_until='networkidle')
+        pg.wait_for_timeout(700)
+        check(len(pg.inner_text('body').strip()) > 60, 'saved data that is %s still starts the app' % what)
+        c2.close()
+
+    # 8. A setup code with a damaged entry loads the good card and the app still starts afterwards.
+    import base64
+    code = 'WC1.' + base64.b64encode(json.dumps({'wallet': [None, {'cardId': 'wells-fargo-active-cash', 'added': '2026-10-28T12:00:00Z'}],
+                                                  'prefs': 3, 'customCards': [None]}).encode()).decode()
+    ctx, page = open_app([], '')
+    page.click('.tabs button[data-view="more"]')
+    page.fill('textarea[aria-label="Setup code"]', code)
+    page.click('button:has-text("Load a setup code")')
+    page.wait_for_timeout(500)
+    held = [e.get('cardId') for e in saved(page)['wallet']]
+    page.reload(wait_until='networkidle')
+    page.wait_for_timeout(700)
+    check(held == ['wells-fargo-active-cash'] and 'Wells Fargo Active Cash' in pay(page), 'a setup code with a damaged entry loads the good card, and the app starts again after it')
+    ctx.close()
+
+    # 9. A switch on More leaves the page where it was.
+    ctx, page = open_app(FLEX, '')
+    page.click('.tabs button[data-view="more"]')
+    page.wait_for_timeout(300)
+    page.evaluate("""() => { const r = [...document.querySelectorAll('#view-more .row')].find(x => /outside the US/i.test(x.innerText)); r.scrollIntoView({ block: 'center' }); }""")
+    page.wait_for_timeout(200)
+    y0 = page.evaluate('window.scrollY')
+    page.evaluate("""() => { const r = [...document.querySelectorAll('#view-more .row')].find(x => /outside the US/i.test(x.innerText)); (r.querySelector('.switch') || r).click(); }""")
+    page.wait_for_timeout(400)
+    y1 = page.evaluate('window.scrollY')
+    check(y0 > 100 and abs(y1 - y0) < 12 and saved(page)['prefs'].get('abroad') is True, 'a switch on More flips without the page jumping to the top (%d then %d)' % (y0, y1))
     ctx.close()
 
     browser.close()
