@@ -168,7 +168,7 @@
       var picks = entry.choices || [];
       var matches = function (c) { return !!cats.all[c] || !!(cats.merchant && (cats.merchant.id === c || cats.merchant.parent === c)); };
       var inPick = picks.some(matches);
-      if (inPick) list.push({ rate: ch.rate, source: 'choice', label: ch.auto ? 'the category you give this card' : 'your chosen category', cap: ch.cap || 0, capPeriod: ch.capPeriod || '', pool: 'choice', activation: false, auto: !!ch.auto, note: '' });
+      if (inPick) list.push({ rate: ch.rate, source: 'choice', label: ch.auto ? 'the category you give this card' : 'your chosen category', cap: ch.cap || 0, capPeriod: ch.capPeriod || '', pool: 'choice', activation: false, auto: !!ch.auto, slots: ch.slots || 1, note: '' });
       if (ch.secondTier) {
         var st = ch.secondTier;
         var tierCats = st.slots ? (entry.choices2 || []) : st.categories;
@@ -220,7 +220,7 @@
       if (best.activation && !best.activated) {
         warnings.push('Activate the ' + best.rate + (unit === 'percent' ? '%' : 'x') + ' bonus first' + (best.activateBy ? ' (by ' + fmtDate(best.activateBy) + ')' : ''));
       }
-      if (best.auto) warnings.push('Top rate goes to one category per billing cycle; keep this card on it');
+      if (best.auto) warnings.push(best.slots > 1 ? 'Top rate goes to its top ' + best.slots + ' categories each billing cycle; keep this card on them' : 'Top rate goes to one category per billing cycle; keep this card on it');
       if (best.cap) {
         var used = spendInPool(entry, best.pool, best.capPeriod, now);
         var left = Math.max(0, best.cap - used);
@@ -278,7 +278,7 @@
         if (names.length > 1) onWhat = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
         else if (names.length === 1) onWhat = names[0];
       }
-      reason = best.rate + (unit === 'percent' ? '% ' : 'x ') + (best.source === 'rotating' ? 'on ' + best.label + ' this quarter' : best.source === 'choice' ? (best.auto ? 'as its top category' : 'your chosen category') : best.source === 'choice2' ? 'your second category' : 'on ' + onWhat);
+      reason = best.rate + (unit === 'percent' ? '% ' : 'x ') + (best.source === 'rotating' ? 'on ' + best.label + ' this quarter' : best.source === 'choice' ? (best.auto ? (best.slots > 1 ? 'as one of its top ' + best.slots + ' categories' : 'as its top category') : 'your chosen category') : best.source === 'choice2' ? 'your second category' : 'on ' + onWhat);
     } else reason = base + (unit === 'percent' ? '% ' : 'x ') + 'on everything';
 
     var protections = [];
@@ -589,7 +589,7 @@
       parts.push(r.rate + (unit === 'percent' ? '%' : 'x') + ' ' + label);
     });
     if (card.rotating) parts.unshift(card.rotating.rate + (unit === 'percent' ? '%' : 'x') + ' rotating');
-    if (card.choice) parts.unshift(card.choice.rate + (unit === 'percent' ? '%' : 'x') + ' ' + (card.choice.auto ? 'top category' : 'chosen category'));
+    if (card.choice) parts.unshift(card.choice.rate + (unit === 'percent' ? '%' : 'x') + ' ' + (card.choice.auto ? (card.choice.slots > 1 ? 'top ' + card.choice.slots + ' categories' : 'top category') : 'chosen category'));
     if (!parts.length && !Number(card.base)) return 'No rewards';
     parts.push(card.base + (unit === 'percent' ? '%' : 'x') + ' everything else');
     return parts.slice(0, 5).join(', ');
