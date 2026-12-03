@@ -1,5 +1,5 @@
 {
- "version": "2026-11-01",
+ "version": "2026-12-02",
  "verified": "2026-10-28",
  "notes": [
   "Issuer pages first: americanexpress.com product and benefit policy pages, delta.com, hilton.com, marriott.com, cards.barclaycardus.com, wyndhamrewardscreditcard.com and emirates.com rendered; many Barclays product pages (Earner Plus, Carnival Rewards, Old Navy, Gap, Priceline, Breeze, Hawaiian landing pages), lowes.com, usbank.com, priceline.com, flyfrontier.com, flybreeze.com, boh.com and aa.com would not render. Gaps were filled from NerdWallet, The Points Guy, Doctor of Credit, Upgraded Points, Frequent Miler, AwardWallet, Bankrate, Danny the Deal Guru, Miles to Memories, View from the Wing, Your Mileage May Vary, Platinum Flyer, The Point Calculator, CardStack, Rivo, Kudos, Nav, FinanceBuzz, HelloSafe and press releases on PR Newswire, Business Wire, Synchrony, Gap Inc., JetBlue and Amazon, each named in the card's sourceUrls.",
@@ -1263,7 +1263,7 @@
     "https://www.doctorofcredit.com/chase-freedom-q1-2027-categories-grocery-streaming/",
     "https://media.chase.com/news/chase-freedom-2026-q4-categories"
    ],
-   "verified": "2026-10-31",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Chase no longer has a product page for the original Freedom, so the terms come from NerdWallet (September 2026) and the quarterly category announcements, which name both Freedom cards",
@@ -3972,7 +3972,7 @@
   {
    "issuer": "American Express",
    "network": "American Express",
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "id": "amex-amazon-business-prime",
    "name": "Amazon Business Prime American Express",
    "type": "business",
@@ -4022,12 +4022,13 @@
     "The U.S. Bank replacement earns 5% on Amazon, AWS and Whole Foods up to $150,000 per year, 5% on U.S. Bank Travel Center bookings, 2% on the top three eligible categories each cycle up to $150,000, and 1% elsewhere, with no annual or foreign transaction fee"
    ],
    "watchOut": [
+    "This card no longer exists: American Express accounts became U.S. Bank Prime Business Cards on August 14, 2026; add the Amazon Business Card (U.S. Bank) to your wallet instead",
     "Choosing 90-day terms on a purchase forfeits the 5% back on that purchase",
     "Requires an eligible Prime or Business Prime membership; without one the Amazon Business American Express Card earned 3% or 60-day terms",
     "After the U.S. Bank conversion the card number, network (Mastercard) and benefits changed; Amex-specific protections do not carry over",
     "American Express is not accepted at Costco warehouses, Costco gas stations or Costco.com"
    ],
-   "sourceUrl": "https://creditcard.americanexpress.com/amazon/business-prime-card/",
+   "sourceUrl": "https://www.americanexpress.com/us/customer-service/faq.amazon-program-update.html",
    "sourceUrls": [
     "https://press.aboutamazon.com/2026/5/amazons-new-prime-business-and-amazon-business-credit-cards-powered-by-u-s-bank-and-mastercard-are-now-available-with-enhanced-rewards-and-flexible-financing",
     "https://www.nerdwallet.com/reviews/small-business/amazon-business-prime-amex",
@@ -4041,7 +4042,122 @@
     "Whether any American Express Amazon Business Prime accounts remain unconverted as of October 28, 2026; the merge step may prefer to model the U.S. Bank Prime Business Card instead"
    ],
    "closed": true,
-   "color": "#25557E"
+   "color": "#25557E",
+   "hidden": true
+  },
+  {
+   "id": "us-bank-amazon-business",
+   "name": "Amazon Business Card (U.S. Bank)",
+   "issuer": "U.S. Bank",
+   "network": "Mastercard",
+   "type": "business",
+   "program": "amazon-points",
+   "annualFee": 0,
+   "fxFee": 0,
+   "base": 1,
+   "earn": [
+    {
+     "merchant": "amazon",
+     "rate": 5,
+     "label": "Amazon.com, Amazon Business, AWS and Whole Foods Market (one shared yearly cap)",
+     "requires": "amazon-prime",
+     "cap": 150000,
+     "capPeriod": "year",
+     "capGroup": "amazon"
+    },
+    {
+     "merchant": "whole-foods",
+     "rate": 5,
+     "requires": "amazon-prime",
+     "cap": 150000,
+     "capPeriod": "year",
+     "capGroup": "amazon"
+    },
+    {
+     "merchant": "amazon",
+     "rate": 3,
+     "label": "Amazon.com, Amazon Business, AWS and Whole Foods Market (one shared yearly cap)",
+     "unless": "amazon-prime",
+     "cap": 150000,
+     "capPeriod": "year",
+     "capGroup": "amazon"
+    },
+    {
+     "merchant": "whole-foods",
+     "rate": 3,
+     "unless": "amazon-prime",
+     "cap": 150000,
+     "capPeriod": "year",
+     "capGroup": "amazon"
+    },
+    {
+     "category": "portal-travel",
+     "rate": 5,
+     "label": "U.S. Bank Travel Center",
+     "requires": "amazon-prime"
+    },
+    {
+     "category": "portal-travel",
+     "rate": 3,
+     "label": "U.S. Bank Travel Center",
+     "unless": "amazon-prime"
+    }
+   ],
+   "choice": {
+    "slots": 3,
+    "rate": 2,
+    "auto": true,
+    "options": [
+     "dining",
+     "gas",
+     "ev-charging",
+     "groceries",
+     "drugstore",
+     "phone",
+     "utilities",
+     "flights",
+     "hotels",
+     "rental-car",
+     "entertainment"
+    ],
+    "cap": 150000,
+    "capPeriod": "year"
+   },
+   "memberships": [
+    {
+     "id": "amazon-prime",
+     "question": "Do you have an eligible Amazon Prime or Business Prime membership?",
+     "yes": "With Prime",
+     "no": "Without Prime"
+    }
+   ],
+   "benefits": {},
+   "credits": [],
+   "bestFor": "Businesses that buy on Amazon: 5% there with Prime (3% without) and 2% on the business's top three categories elsewhere, no annual fee",
+   "tips": [
+    "U.S. Bank took over Amazon's business cards from American Express on August 14, 2026: with an eligible Prime or Business Prime membership it is the Prime Business Card (5%), without one the Amazon Business Card (3%)",
+    "5% (3% without Prime) on Amazon.com, Amazon Business, AWS and Whole Foods Market on the first $150,000 a year, then 1%; some Amazon sites such as Amazon Pharmacy and Amazon Ads are left out",
+    "Outside Amazon it pays 2% on the business's top three eligible categories each billing cycle, set automatically from all cardholders' spending, on the first $150,000 a year, then 1%",
+    "Eligible categories: advertising and direct marketing, computer and software services, office supply stores, airlines, hotels, car rental, utilities, accounting and tax services, cell phone service, drugstores, gas and EV charging, postal and shipping, dining, entertainment and grocery stores; the app can place the ones that match a kind of store",
+    "5% (3% without Prime) on prepaid travel booked through the U.S. Bank Travel Center; no annual fee and no foreign transaction fee"
+   ],
+   "watchOut": [
+    "The top three categories come from the combined spending of every card on the account and can change each billing cycle",
+    "Rewards stay valid while the account is open and in good standing and are lost if it is closed",
+    "Amex holders were moved to this card on August 14, 2026, with their unredeemed points carried over one for one"
+   ],
+   "sourceUrl": "https://www.usbank.com/business-banking/business-credit-cards/amazon-business-credit-cards.html",
+   "sourceUrls": [
+    "https://www.americanexpress.com/us/customer-service/faq.amazon-program-update.html",
+    "https://www.doctorofcredit.com/amazon-business-card-changes-issuers-from-american-express-to-u-s-bank/"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [
+    "U.S. Bank's page does not list the card's protections (World Elite Mastercard benefits are not stated), so none are recorded",
+    "Whether the old 90-day payment terms option carried over from the American Express card is not stated"
+   ],
+   "color": "#1F3A5F"
   },
   {
    "id": "amex-blue-business-cash",
@@ -4502,7 +4618,7 @@
   {
    "issuer": "American Express",
    "network": "American Express",
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "id": "amex-hilton-honors-business",
    "name": "Hilton Honors American Express Business",
    "type": "business",
@@ -4541,7 +4657,7 @@
     "No trip delay insurance and no cell phone protection",
     "American Express is not accepted at Costco warehouses, Costco gas stations or Costco.com"
    ],
-   "sourceUrl": "https://creditcard.americanexpress.com/d/hilton-honors-american-express-business-credit-card/",
+   "sourceUrl": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/",
    "sourceUrls": [
     "https://www.hilton.com/en/hilton-honors/credit-cards/",
     "https://www.americanexpress.com/us/credit-cards/features-benefits/policies/purchase-protection-terms.html",
@@ -4556,7 +4672,7 @@
   {
    "issuer": "American Express",
    "network": "American Express",
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "id": "amex-lowes-business-rewards",
    "name": "Lowe's Business Rewards Card",
    "type": "business",
@@ -4600,13 +4716,14 @@
     "New accounts used to get 5% back at Lowe's for the first 6 months, then 2%"
    ],
    "watchOut": [
+    "Closed to new applicants since about April 2026, when Synchrony's MyLowe's Pro Rewards American Express replaced it; existing accounts keep these terms",
     "2.7% foreign transaction fee",
     "Points redeem only as statement credits or select gift cards; Amex gift cards pay less than 1 cent per point",
     "The 5% discount excludes many items, services, gift cards and sale pricing",
     "The replacement MyLowe's Pro Rewards American Express Card (Synchrony) earns MyLowe's Pro points by status tier at Lowe's, 2 points per dollar at dining, office supply and wireless merchants, and 1 point elsewhere",
     "American Express is not accepted at Costco warehouses, Costco gas stations or Costco.com"
    ],
-   "sourceUrl": "https://creditcard.americanexpress.com/d/lowes-business-rewards-card/",
+   "sourceUrl": "https://www.americanexpress.com/en-us/business/credit-cards/lowes-business-rewards-card/member",
    "sourceUrls": [
     "https://americanexpress.com/en-us/business/credit-cards/lowes-business-rewards-card/member",
     "https://www.synchrony.com/contenthub/newsroom/synchrony-expands-partnership-with-lowes.html",
@@ -4617,9 +4734,7 @@
     "https://www.americanexpress.com/us/credit-cards/features-benefits/policies/purchase-protection-terms.html"
    ],
    "confidence": "medium",
-   "unsure": [
-    "Exact date applications closed (Nav says April 2026); whether existing Amex Lowe's accounts will be transferred to Synchrony; the 2.7% fx fee comes from FinanceBuzz, not an Amex page"
-   ],
+   "unsure": [],
    "closed": true,
    "color": "#315C87"
   },
@@ -7743,7 +7858,7 @@
     "https://hip2save.com/news/kohls-rewards-visa/",
     "https://thepointsguy.com/credit-cards/reviews/credit-cards-reviews-kohls-credit-card-review"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Foreign transaction fee is not listed in the Capital One application terms (only transfer and cash advance fees are); recorded as 0 because Capital One consumer cards do not charge one, but the Kohl's page does not confirm this"
@@ -7846,7 +7961,7 @@
    "sourceUrls": [
     "https://www.rei.com/membership/mastercard/faq"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Mastercard World Elite benefits (such as cell phone protection) are referenced but not listed on the REI page"
@@ -8961,7 +9076,7 @@
     "https://www.exxonmobilfuels.com/en/exxon/exxongas/credit-cards",
     "https://www.nerdwallet.com/credit-cards/learn/exxon-credit-card"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "The Citi product page returns Page Not Found and ExxonMobil's pages say applications are no longer accepted; the closure date and whether Citi plans to convert accounts were not found",
@@ -9113,12 +9228,11 @@
     "Unused reward certificates expire quickly and the spend balance toward the next $750 expires after about 12 months",
     "Rewards are only usable at Meijer; a flat 2% card pays more almost everywhere"
    ],
-   "sourceUrl": "https://www.meijer.com/services/credit-card.html",
+   "sourceUrl": "https://www.meijer.com/shopping/services/credit-card",
    "sourceUrls": [
-    "https://www.meijer.com/creditcardbenefits",
     "https://www.nerdwallet.com/credit-cards/learn/meijer-credit-card"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Foreign transaction fee is not published on Meijer's pages; recorded as 3% because Citi retail Mastercards (Macy's Amex, Best Buy Visa aside) typically charge 3%",
@@ -9156,7 +9270,7 @@
    ],
    "sourceUrl": "https://www.bestbuy.com/site/financing-rewards/my-best-buy-credit-card/pcmcat102500050032.c?id=pcmcat102500050032",
    "sourceUrls": [],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [],
    "color": "#1B3F79",
@@ -9208,7 +9322,7 @@
    ],
    "sourceUrl": "https://www.bestbuy.com/site/financing-rewards/my-best-buy-credit-card/pcmcat102500050032.c?id=pcmcat102500050032",
    "sourceUrls": [],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Annual fee is $0 to $59 based on creditworthiness; recorded as 0 for the typical approval"
@@ -9787,13 +9901,13 @@
     "Few protections are published; no cell phone, purchase protection or rental car coverage is listed",
     "Miles expire unless the account has a purchase at least once every two years"
    ],
-   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/air-france-klm-credit-card/",
+   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/air-france-credit-card/",
    "sourceUrls": [
     "https://awardwallet.com/blog/air-france-klm-flying-blue-credit-card-review",
     "https://onemileatatime.com/news/air-france-klm-flying-blue-credit-card-changes",
     "https://frequentmiler.com/?p=225702"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "The Bank of America product page was blocked from fetching; rates and fees come from AwardWallet (October 24, 2026, citing Bank of America terms updated October 1, 2026), One Mile at a Time and Frequent Miler",
@@ -11361,30 +11475,30 @@
    ],
    "benefits": {},
    "credits": [],
-   "bestFor": "Businesses that want a flat 2x on everything with a 2.5x boost on mobile wallet payments",
+   "bestFor": "Existing holders: 2x everywhere and 2.5x on mobile wallet spend (closed to new applicants)",
    "tips": [
-    "2x points on all purchases with no cap; 2.5x on the first $5,000 per quarter of purchases made with a mobile wallet such as Apple Pay or Google Pay; 6x on prepaid hotels and car rentals booked in the Rewards Center",
+    "2x points on all purchases with no cap; 2.5x on the first $5,000 per quarter of purchases made with a mobile wallet (Apple Pay, Samsung Pay, Google Wallet or Garmin Pay) or a U.S. Bank virtual card, a shared cap; 6x on prepaid hotels and car rentals booked in the Travel Center",
     "Points are worth 1 cent each for travel or deposits to a U.S. Bank account, and Real-Time Rewards redeem at full value at the time of purchase",
-    "Employee cards are free; no foreign transaction fee",
-    "Still listed on U.S. Bank's business card site (bizcards.usbank.com) as of October 28, 2026, though some reference sites mark it unavailable"
+    "Employee cards are free; no foreign transaction fee"
    ],
    "watchOut": [
+    "U.S. Bank stopped taking applications for this card by September 2026; existing cardholders keep its terms",
     "$195 annual fee with no credits to offset it",
-    "The 2.5x mobile wallet rate is capped at $5,000 of spend per quarter",
+    "The 2.5x rate is capped at $5,000 of combined mobile wallet and virtual card spend per quarter",
     "No protections are published on the issuer page"
    ],
-   "sourceUrl": "https://bizcards.usbank.com/",
+   "sourceUrl": "https://rewards.usbank.com/benefits/card/BizAltitudePowerMEBenefits/program-rules",
    "sourceUrls": [
     "https://www.doctorofcredit.com/u-s-bank-launches-new-business-card-u-s-bank-business-altitude-power-world-elite-mastercard",
     "https://frequentmiler.com/USBAltitudePower/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
-    "U.S. Bank's main business card page does not list this card and Frequent Miler (October 2025) says it is no longer available, but bizcards.usbank.com still shows it with a 75,000 point offer; availability may be limited to certain channels",
     "The 0% foreign transaction fee is from CardPointers and Frequent Miler"
    ],
-   "color": "#264692"
+   "color": "#264692",
+   "closed": true
   },
   {
    "id": "us-bank-business-triple-cash-rewards",
@@ -11521,7 +11635,7 @@
    "network": "Visa",
    "type": "personal",
    "program": "skypass-miles",
-   "annualFee": 95,
+   "annualFee": 99,
    "fxFee": 0,
    "base": 1,
    "earn": [
@@ -11541,8 +11655,7 @@
    "benefits": {},
    "credits": [
     "Two Korean Air KAL Lounge coupons each year",
-    "5% off one Korean Air ticket for the cardholder and a companion each calendar year",
-    "2,000 bonus miles each year at renewal"
+    "5% off one Korean Air ticket for the cardholder and a companion each calendar year"
    ],
    "bestFor": "Korean Air flyers who want lounge coupons and 2x on Korean Air, dining and hotels",
    "tips": [
@@ -11552,21 +11665,19 @@
     "The $450 SKYPASS Select card adds 3x on Korean Air, 2x on other airlines and car rentals, a $200 travel credit and more coupons"
    ],
    "watchOut": [
-    "Sources disagree on the annual fee ($95 per Frequent Miler, $99 per NerdWallet in October 2026); confirm on the application",
     "Lounge coupons and the ticket discount are useful only if you fly Korean Air",
     "No purchase or travel protections are published beyond the Visa Signature guide"
    ],
-   "sourceUrl": "https://www.usbank.com/credit-cards/skypass-visa-signature-credit-card.html",
+   "sourceUrl": "https://www.skypassvisa.com/credit/visaSignatureCard.do",
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/learn/korean-air-skypass-credit-cards",
     "https://frequentmiler.com/KE/",
     "https://doctorofcredit.com/u-s-bank-korean-skypass-credit-card-50000-miles-offers-personal-business"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
-    "The U.S. Bank product page returned an error; NerdWallet (October 9, 2026) says $99 annual fee and 2x on Korean Air, restaurants and hotels, while Frequent Miler (October 2025) says $95; older Doctor of Credit text lists gas instead of restaurants, so the current 2x categories should be confirmed on the application page",
-    "The 2,000 mile renewal bonus is from Frequent Miler only"
+    "A 2,000 mile renewal bonus is listed by Frequent Miler (October 2025) but not on the issuer's SKYPASS Visa page (December 2026)"
    ],
    "color": "#283E77"
   },
@@ -11610,7 +11721,6 @@
    "credits": [
     "Up to $200 annual statement credit on airline, hotel and car rental purchases",
     "Up to $120 Global Entry or TSA PreCheck application fee credit every four years",
-    "$100 discount coupon on a Korean Air ticket each year",
     "Two $25 Korean Air inflight duty free coupons each year",
     "Two KAL Lounge coupons each year plus Priority Pass Select with four free visits per year",
     "5% off a Korean Air ticket for the cardholder and a companion twice per calendar year",
@@ -11628,16 +11738,16 @@
     "The anniversary miles require $15,000 or $35,000 in annual spend",
     "Korean Air coupons are mailed and some cardholders report delays getting them"
    ],
-   "sourceUrl": "https://www.usbank.com/credit-cards/skypass-visa-signature-credit-card.html",
+   "sourceUrl": "https://www.skypassvisa.com/credit/visaSelectCard.do",
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/learn/korean-air-skypass-credit-cards",
     "https://frequentmiler.com/keselect"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
-    "The U.S. Bank product page returned an error; NerdWallet (October 9, 2026) and Frequent Miler agree on 3x Korean Air and 2x other airlines, hotels, car rentals and restaurants, while the older CardPointers text shows 2x on Korean Air",
-    "Whether the rental car waiver is primary or secondary is not stated"
+    "Whether the rental car waiver is primary or secondary is not stated",
+    "A $100 Korean Air ticket coupon each year is listed by Frequent Miler (October 2025) but not on the issuer's SKYPASS Select page (December 2026)"
    ],
    "color": "#313F8C"
   },
@@ -12656,7 +12766,7 @@
   },
   {
    "issuer": "Barclays",
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "id": "barclays-hawaiian-airlines-world-elite",
    "name": "Hawaiian Airlines World Elite Mastercard",
    "network": "Mastercard",
@@ -12690,8 +12800,7 @@
    "benefits": {},
    "credits": [
     "One-time 50% off a companion round-trip Main Cabin ticket between Hawaii and North America",
-    "$100 companion discount on the same routes after each account anniversary",
-    "Up to $100 per year ($10 per day) in in-flight purchase credits for Atmos Silver and higher members"
+    "$100 companion discount on the same routes after each account anniversary"
    ],
    "bestFor": "Hawaii-bound flyers who can still get the card through Bank of Hawaii",
    "tips": [
@@ -12707,7 +12816,7 @@
     "Applicants who held the earlier Barclays Hawaiian card report being ruled ineligible for the Bank of Hawaii version",
     "Barclays removed extended warranty, purchase protection, price protection and trip delay from its cards on November 1, 2019"
    ],
-   "sourceUrl": "https://cards.barclaycardus.com/banking/cards/hawaiian-airlines-world-elite-mastercard/",
+   "sourceUrl": "https://www.boh.com/creditcard",
    "sourceUrls": [
     "https://yourmileagemayvary.com/2026/10/01/hawaiian-airlines-card-atmos-rewards/",
     "https://frequentmiler.com/hawaiian-airlines-bank-of-hawaii-card-increased-70k-welcome-offer/",
@@ -12718,7 +12827,8 @@
    "confidence": "medium",
    "unsure": [
     "The Hawaiian Airlines Business World Elite Mastercard ($99, 50,000 point offer) exists but was not modeled; it earns the same way with business categories unconfirmed",
-    "Bank of Hawaii and the Barclays landing pages could not be fetched; availability may change without notice"
+    "Bank of Hawaii and the Barclays landing pages could not be fetched; availability may change without notice",
+    "An in-flight purchase credit (up to $100 a year) is listed by Frequent Miler (October 2025) but not on Bank of Hawaii's card or benefits pages (December 2026)"
    ],
    "color": "#255C7E"
   },
@@ -13906,7 +14016,7 @@
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/learn/sephora-credit-card"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Issuer recorded as other (Comenity Capital Bank)"
@@ -13935,7 +14045,6 @@
    "benefits": {},
    "credits": [
     "25% off a first purchase within 30 days of approval",
-    "$20 in rewards after $500 of purchases outside Sephora in the first 90 days",
     "2x Beauty Insider points on Sephora purchases"
    ],
    "bestFor": "Sephora Beauty Insiders who want 4% back at Sephora and 1% elsewhere in Sephora rewards",
@@ -13955,12 +14064,13 @@
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/learn/sephora-credit-card"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Issuer recorded as other (Comenity Capital Bank)",
     "Foreign transaction fee is not published on the Sephora page; 3% is an assumption for a Comenity retail card",
-    "Reward increment ($5 per 125 reward dollars) and 18 month expiration are from NerdWallet (June 2026)"
+    "Reward increment ($5 per 125 reward dollars) and 18 month expiration are from NerdWallet (June 2026)",
+    "A $20 reward after $500 of purchases outside Sephora in the first 90 days was offered in 2026 but is not on Sephora's card page (December 2026)"
    ],
    "color": "#275072"
   },
@@ -14102,13 +14212,13 @@
     "3% foreign transaction fee",
     "Very high purchase APR"
    ],
-   "sourceUrl": "https://www.victoriassecret.com/us/vs/credit-card",
+   "sourceUrl": "https://www.victoriassecret.com/us/credit-card",
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/learn/victorias-secret-credit-card",
     "https://upgradedpoints.com/credit-cards/reviews/victorias-secret-mastercard-credit-card/",
     "https://thepointsguy.com/guide/victorias-secret-credit-card-review"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Issuer recorded as other (Comenity Bank)",
@@ -14199,7 +14309,7 @@
    "sourceUrls": [
     "https://frequentmiler.com/amkworld/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Issuer recorded as other because the schema enum has no FNBO value"
@@ -14259,7 +14369,7 @@
    "sourceUrls": [
     "https://frequentmiler.com/amkworld/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Issuer recorded as other because the schema enum has no FNBO value",
@@ -14346,7 +14456,7 @@
     "https://www.nerdwallet.com/credit-cards/learn/scheels-credit-card",
     "https://www.supermoney.com/reviews/personal-credit-cards/scheels-visa-card"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Issuer recorded as other because the schema enum has no FNBO value",
@@ -14435,14 +14545,15 @@
    "watchOut": [
     "No gas or grocery bonus; that is on the Premium card",
     "The anniversary 10,000 points require $5,000 of annual spend",
-    "Points are only worth something at Best Western"
+    "Points are only worth something at Best Western",
+    "Best Western Rewards becomes WorldHotels Rewards on January 5, 2027; the card is to be rebranded and its automatic status changes from Gold Elite to Silver (WorldHotels, November 2026)"
    ],
    "sourceUrl": "https://www.bestwestern.com/en_US/offers/hotel-discounts/best-western-rewards-visa.html",
    "sourceUrls": [
     "https://www.nerdwallet.com/article/credit-cards/best-western-credit-cards-relaunch-with-new-benefits",
     "https://www.doctorofcredit.com/best-western-launches-two-new-credit-cards-with-first-bank-trust-mercury-financial/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Issuer recorded as other (First Bank & Trust, Mercury Financial)"
@@ -14487,20 +14598,21 @@
    "tips": [
     "Relaunched September 2024 with First Bank & Trust as issuer and Mercury Financial as program manager; the former FNBO Best Western Mastercards are closed",
     "10 card points per dollar on Best Western stays and purchases (20 with member base points), 4 points at gas stations and grocery stores, 2 points everywhere else",
-    "Best Western points are worth about 0.6 to 0.7 cents each; free nights start around 8,000 points",
+    "Free nights start at 5,000 points at select hotels; reference sites value Best Western points at about 0.6 to 0.7 cents each",
     "No foreign transaction fee; cell phone protection applies when you pay your wireless bill with the card"
    ],
    "watchOut": [
     "The second anniversary free night needs $10,000 of spend in the cardmember year",
     "Points have little value outside Best Western stays",
-    "The welcome bonus amount varies by applicant"
+    "The welcome bonus amount varies by applicant",
+    "Best Western Rewards becomes WorldHotels Rewards on January 5, 2027; the card is to be rebranded and its automatic status changes from Platinum Elite to Gold (WorldHotels, November 2026)"
    ],
    "sourceUrl": "https://www.bestwestern.com/en_US/offers/hotel-discounts/best-western-rewards-visa.html",
    "sourceUrls": [
     "https://www.nerdwallet.com/article/credit-cards/best-western-credit-cards-relaunch-with-new-benefits",
     "https://www.doctorofcredit.com/best-western-launches-two-new-credit-cards-with-first-bank-trust-mercury-financial/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Issuer recorded as other because the schema enum has no First Bank & Trust or Mercury Financial value; the assignment named FNBO, which no longer issues these cards",
@@ -15158,34 +15270,51 @@
      "category": "select-merchants",
      "rate": 3,
      "label": "Military exchanges and commissaries (on base and online) and sporting goods stores"
+    },
+    {
+     "category": "groceries",
+     "rate": 3,
+     "label": "supermarkets"
+    },
+    {
+     "category": "dining",
+     "rate": 3
+    },
+    {
+     "category": "streaming",
+     "rate": 3,
+     "label": "TV, radio, cable and streaming services"
     }
    ],
    "benefits": {
     "cellPhoneProtection": true
    },
-   "credits": [],
-   "bestFor": "No-fee 5x at the pump and 3x at military exchanges, commissaries and sporting goods stores",
+   "credits": [
+    "Statement credit up to $45 once a year when you spend $25 or more on dues at the VFW, the American Legion or the West Point, Air Force Academy or Naval Academy alumni associations (from the second year, needs $5,000 of card purchases the year before)",
+    "15,000 bonus points after $1,500 of purchases in the first 90 days"
+   ],
+   "bestFor": "No-fee 5x at the pump and EV charging, and 3x at supermarkets, restaurants, streaming, military exchanges, commissaries and sporting goods stores",
    "tips": [
-    "Launched July 2026; anyone can join PenFed, but the 3x categories suit military families who shop on base",
-    "5x applies to gas paid at the pump and EV charging; select-merchants means military exchange stores, commissaries and sporting goods stores at 3x",
+    "Announced July 2026 and open to applications since about October 30, 2026; anyone can join PenFed, but the military store bonus and the dues credit suit military families and veterans",
+    "5x applies to gas paid at the pump and EV charging; 3x covers supermarkets, restaurants, TV, radio, cable and streaming services, and (as select-merchants) military exchange stores, commissaries and sporting goods stores",
     "Points cannot be redeemed for cash; travel, gift cards and merchandise only",
     "No annual fee, no foreign transaction fee and no caps"
    ],
    "watchOut": [
     "Points expire 5 years from the date earned",
-    "Fuel for boats and planes and purchases inside the gas station store earn only 1x",
-    "The PenFed page is inconsistent about whether supermarkets, restaurants and streaming earn a bonus on this card; assume 1x unless your cardholder agreement says otherwise"
+    "Fuel for boats and planes and purchases inside the gas station store earn only 1x"
    ],
    "sourceUrl": "https://www.penfed.org/credit-cards/defender-rewards-visa",
    "sourceUrls": [
     "https://www.penfed.org/credit-cards",
-    "https://www.insideflyer.com/posts/penfed-credit-card-changes-prompt-strategy-shift/"
+    "https://www.insideflyer.com/posts/penfed-credit-card-changes-prompt-strategy-shift/",
+    "https://www.nerdwallet.com/credit-cards/news/pended-defender-launching-bonus-rewards-gas-groceries"
    ],
-   "verified": "2026-10-28",
-   "confidence": "medium",
+   "verified": "2026-12-02",
+   "confidence": "high",
    "unsure": [
     "Not in the assignment list but it is a current PenFed card; included for completeness",
-    "Whether supermarkets, restaurants and streaming earn 3x on this card is unclear on PenFed's page (the comparison page lists only gas, military stores and sporting goods)"
+    "Whether Target and Walmart purchases count as supermarkets on this card is not stated"
    ],
    "eligibility": "Needs PenFed membership (anyone can join with a $5 deposit)",
    "color": "#223C67"
@@ -15220,7 +15349,7 @@
    "sourceUrls": [
     "https://www.penfed.org/credit-cards"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [],
    "eligibility": "Needs PenFed membership (anyone can join with a $5 deposit)",
@@ -15290,7 +15419,7 @@
     "https://www.doctorofcredit.com/penfed-to-remove-annual-fee-waiver-on-pathfinder/",
     "https://frequentmiler.com/PENFEDPR/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "PenFed's page renders the multipliers client-side; the 3x/4x travel and 2x/3x dining rates come from NerdWallet (October 2026) and the PenFed Honors Advantage page, which confirm an extra 1x for Honors Advantage members",
@@ -15357,7 +15486,7 @@
    "sourceUrls": [
     "https://www.nerdwallet.com/reviews/credit-cards/penfed-platinum-rewards"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "The point values are from NerdWallet (October 2026) quoting PenFed, not a PenFed page",
@@ -15399,7 +15528,7 @@
     "https://www.nerdwallet.com/article/credit-cards/penfed-power-cash-rewards-card",
     "https://penfed.org/credit-cards/honors-advantage-points"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "PenFed's page renders the percentages client-side; the 2% and 1.5% figures come from the page's chart and from NerdWallet (February 2026)",
@@ -15480,6 +15609,11 @@
     {
      "category": "groceries",
      "rate": 2
+    },
+    {
+     "category": "portal-travel",
+     "rate": 3,
+     "label": "SoFi Travel"
     }
    ],
    "benefits": {},
@@ -15487,7 +15621,7 @@
    "bestFor": "Invited SoFi members who want 3% on dining including delivery and 2% on groceries with no annual fee",
    "tips": [
     "Invitation only; SoFi sends offers by mail or email to members and non-members",
-    "3% on dining including food delivery apps; 2% on grocery and convenience stores including online orders; 1% elsewhere",
+    "3% on dining including food delivery apps and on SoFi Travel bookings; 2% on grocery and convenience stores including online orders; 1% elsewhere",
     "Points are worth 1 cent each when redeemed into SoFi accounts, toward the card balance or on SoFi Travel",
     "No annual fee"
    ],
@@ -15496,11 +15630,11 @@
     "SoFi allows one credit card per member",
     "No caps are published, but confirm in your pricing terms"
    ],
-   "sourceUrl": "https://www.sofi.com/credit-card/",
+   "sourceUrl": "https://www.sofi.com/credit-card/everyday-cash/",
    "sourceUrls": [
     "https://www.nerdwallet.com/article/credit-cards/sofi-launches-two-new-invite-only-credit-cards"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Not in the assignment list but it is a current SoFi card; included for completeness",
@@ -15544,16 +15678,16 @@
     "SoFi allows one credit card per member, so holders of the Everyday Cash Rewards or Essential card cannot also get this one",
     "Returned or reversed purchases earn no points"
    ],
-   "sourceUrl": "https://www.sofi.com/credit-card/",
+   "sourceUrl": "https://sofi.com/credit-card/unlimited",
    "sourceUrls": [
     "https://www.nerdwallet.com/reviews/credit-cards/sofi-credit-card",
     "https://www.nerdwallet.com/article/credit-cards/sofi-credit-card-offers-cryptocurrency-redemption-option"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
-    "SoFi's page confirms 2 points per dollar and 1 cent redemption but does not state the foreign transaction fee or the 3% SoFi Travel rate for this card; those come from NerdWallet (October 2026)",
-    "The invitation-only status is from NerdWallet; SoFi's page shows a prequalification check rather than an open application"
+    "The invitation-only status is from NerdWallet; SoFi's page shows a prequalification check rather than an open application",
+    "SoFi's card page confirms 2 points per dollar, 3% on SoFi Travel and cell phone protection; the 0% foreign transaction fee is from NerdWallet (October 2026)"
    ],
    "eligibility": "Invitation only",
    "color": "#285277"
@@ -15572,7 +15706,7 @@
     {
      "merchant": "lowes",
      "rate": 5,
-     "label": "5% off at checkout, not points; MyLowe's Pro Rewards loyalty points (1 to 1.5 per dollar by status) also accrue"
+     "label": "5% off at checkout, not points; cardholders also get Platinum Pro status in MyLowe's Pro Rewards (1.25 loyalty points per dollar at Lowe's, per Lowe's card page)"
     },
     {
      "category": "dining",
@@ -15599,7 +15733,7 @@
    "bestFor": "Contractors and small businesses that buy at Lowe's and want points on dining, phone and office supplies",
    "tips": [
     "Launched April 30, 2026 as Synchrony's replacement for the discontinued Lowe's Business Rewards Card from American Express; it runs on the Amex network and works anywhere Amex is accepted",
-    "At Lowe's you get 5% off at checkout (an instant discount, not points) plus MyLowe's Pro Rewards loyalty points at your status rate (1 point per dollar Titanium, 1.25 Gold Pro at $10,000 of annual spend, 1.5 Platinum Pro at $25,000)",
+    "At Lowe's you get 5% off at checkout (an instant discount, not points); the card also upgrades you to Platinum Pro status in MyLowe's Pro Rewards, which Lowe's card page says earns 1.25 loyalty points per dollar at Lowe's (save the card to your Lowes.com account so it counts)",
     "Outside Lowe's it earns 2 points per dollar at restaurants, wireless providers and office supply stores and 1 point everywhere else; 100 points equal $1 of MyLowe's Money",
     "Points earned January through June expire June 30 and points earned July through December expire December 31, so redeem them on time",
     "The store-only MyLowe's Pro Rewards Credit Card gives the same 5% off but earns nothing outside Lowe's"
@@ -15617,12 +15751,13 @@
     "https://www.lowes.com/pdf/MLPR_Yearly_Benefits_PDF_ENGLISH.pdf",
     "https://www.nav.com/business-credit-card/reviews/lowes-business-card-review/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "Foreign transaction fee is not published; 3% is an assumption for a Synchrony business card and is recorded with low confidence",
     "The Lowe's rate of 5 represents the checkout discount; loyalty points at Lowe's are separate and described in tips",
-    "The old Amex-issued Lowe's Business Rewards Card closed to new applicants in April 2026; whether existing accounts were converted was not confirmed"
+    "The old Amex-issued Lowe's Business Rewards Card closed to new applicants in April 2026; whether existing accounts were converted was not confirmed",
+    "Lowe's 2026 loyalty PDF lists 1, 1.25 and 1.5 points per dollar by spend tier without pairing them clearly; the 1.25 for Platinum Pro is from Lowe's business card page (December 2026)"
    ],
    "color": "#2B5C73"
   },
@@ -15942,7 +16077,7 @@
    "sourceUrls": [
     "https://www.nerdwallet.com/credit-cards/reviews/lowes-advantage"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [],
    "color": "#255F88",
@@ -15985,7 +16120,7 @@
     "https://www.nerdwallet.com/credit-cards/reviews/paypal-cashback",
     "https://www.doctorofcredit.com/review-of-paypal-cashback-mastercard-2-everywhere-card/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "PayPal's product page blocked fetching; rates confirmed via NerdWallet (updated October 2026) and Doctor of Credit"
@@ -16505,7 +16640,7 @@
     "https://frequentmiler.com/usaacashbackrewardsplus/",
     "https://www.nerdwallet.com/credit-cards/learn/best-usaa-credit-cards"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "USAA product and terms pages for this card would not render; rates come from USAA's July 15, 2026 press release and the fee and protections from Doctor of Credit and Frequent Miler",
@@ -16679,7 +16814,7 @@
     "https://creditcards.lendingtree.com/credit-card/usaa-eagle-ascend",
     "https://www.cardrates.com/news/usaa-launches-3-credit-cards-with-up-to-5-percent-cash-back/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "medium",
    "unsure": [
     "The USAA terms page for this card would not render; the full category list comes from LendingTree (September 2026) and matches the Eagle Adapt categories",
