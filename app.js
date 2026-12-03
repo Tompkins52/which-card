@@ -15,6 +15,11 @@
   var LIVE_DATA = 'https://witch-card.tompkinssoftwaresystems.com/data/';
   var DATA_FORMAT = 1, LIVE_WAIT = 10000, LIVE_AGAIN = 6 * 3600000;
   var CONTACT = 'admin@tompkinssoftwaresystems.com';
+  var PRIVACY_URL = 'https://tompkinssoftwaresystems.com/privacy.html#witch-card';
+  // The card reader comes inside the phone app; the web app downloads it the first time.
+  var READER_WAIT = NATIVE ? 'Getting the reader ready\u2026' : 'Getting the reader ready, first time only (about 6 MB)\u2026';
+  var READER_FAIL = NATIVE ? 'Close the app, open it again and try once more, or search for the card by name below.' : 'It downloads once, about 6 MB; check the connection and try again.';
+  var OSM_URL = 'https://www.openstreetmap.org/copyright';
 
   var data = null;
   var state = loadState();
@@ -35,16 +40,23 @@
     s.prefs.redeem = s.prefs.redeem || {};
     s.customCards = s.customCards || [];
     s.myPlaces = s.myPlaces || [];
+    mapRule(s);
     return s;
   }
+  // Finding the store sends the phone's position to map services other people run. The app says so before
+  // the first lookup, wherever the lookup starts from, and keeps the yes as mapOK. A wallet from before that
+  // was said (an older version, or a setup code from another phone) has location turned back off, so the
+  // question comes up again on this phone with the whole of it said.
+  function mapRule(s) { if (s.prefs.location && s.mapOK !== true) { s.prefs.location = false; s.locationAsked = false; } }
   var fileSave = null;
-  function saveState() {
+  function saveState(atOnce) {
     state.savedAt = Date.now();
     var text = JSON.stringify(state);
     try { localStorage.setItem(STATE_KEY, text); } catch (e) { /* storage may be unavailable */ }
     if (NATIVE) {  // the copy Android backs up and carries to a new phone; a short wait folds quick successive saves into one write
       clearTimeout(fileSave);
-      fileSave = setTimeout(function () { NATIVE.saveState(text).catch(function () { }); }, 300);
+      if (atOnce === true) NATIVE.saveState(text).catch(function () { });   // an erase does not wait: the app may be closed the next moment
+      else fileSave = setTimeout(function () { NATIVE.saveState(text).catch(function () { }); }, 300);
     }
   }
   // On a restored or new phone the state file is there and the WebView's storage is not; the newer of the two wins.
@@ -55,6 +67,9 @@
       var fromFile = null;
       try { fromFile = JSON.parse(text); } catch (e) { return; }
       if (!fromFile || typeof fromFile !== 'object') return;
+      // An erase on this phone that the file never caught up with (the app closed before the write) stands,
+      // and the file is put right now; otherwise the old wallet would come back from it.
+      if ((state.erasedAt || 0) > (fromFile.savedAt || 0)) { NATIVE.saveState(JSON.stringify(state)).catch(function () { }); return; }
       if ((fromFile.savedAt || 0) < (state.savedAt || 0) && (state.wallet || []).length) return;
       try { localStorage.setItem(STATE_KEY, text); } catch (e) { }
       state = loadState();
@@ -201,7 +216,8 @@
     if (Array.isArray(c)) { c.forEach(function (x) { append(el, x); }); return; }
     el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
-  function icon(name, cls) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls); s.innerHTML = '<use href="#i-' + name + '"/>'; return s; }
+  // The icon's name comes from the card data, so only the characters an icon name can have are kept.
+  function icon(name, cls) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls); s.innerHTML = '<use href="#i-' + String(name || '').replace(/[^A-Za-z0-9_-]/g, '') + '"/>'; return s; }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
   function money(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function cents(c) { return money(c / 100); }
@@ -222,7 +238,8 @@
   // The three stops of a card's face, its ink, and its chip, from the card's color and finish.
   function cardColors(card) {
     var finish = card.finish || 'plastic';
-    var base = card.color || '#3C4A5A';
+    // The color is written into the picture's markup, so anything that is not a plain six-digit color is replaced.
+    var base = /^#[0-9a-f]{6}$/i.test(card.color || '') ? card.color : '#3C4A5A';
     var c1, c2, c3, ink, chipA = '#F2D07A', chipB = '#B8902F';
     if (finish === 'silver') { c1 = '#F2F4F6'; c2 = '#C9D0D8'; c3 = '#9AA6B4'; ink = '#1B222B'; }
     else if (finish === 'gold') { c1 = '#F3E2A6'; c2 = '#D6B459'; c3 = '#A98528'; ink = '#2A2208'; chipA = '#FFF4CC'; chipB = '#C9A14A'; }
@@ -261,7 +278,7 @@
       '<g fill="none" stroke="' + ink + '" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" transform="translate(' + (big ? 100 : 92) + ',' + (big ? 89 : 81) + ')"><path d="M0-9a13 13 0 0 1 0 18"/><path d="M8-15a21 21 0 0 1 0 30"/><path d="M16-21a29 29 0 0 1 0 42"/></g>' +
       (mid ? '<text x="28" y="40" fill="' + ink + '" fill-opacity=".82" font-family="Archivo WC, Archivo, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" font-stretch="112%" letter-spacing="2">' + escapeAttr((card.issuer || '').toUpperCase()) + '</text>' : '') +
       (big ? lines.map(function (l, i) { return '<text x="28" y="' + (142 + i * 24) + '" fill="' + ink + '" font-family="Archivo WC, Archivo, Helvetica, Arial, sans-serif" font-size="' + (lines.length > 1 ? 22 : 24) + '" font-weight="800" font-stretch="106%">' + escapeAttr(l) + '</text>'; }).join('') : '') +
-      '<text x="' + (W - 28) + '" y="' + (H - 22) + '" text-anchor="end" fill="' + ink + '" fill-opacity=".9" font-family="Archivo WC, Archivo, Helvetica, Arial, sans-serif" font-size="' + (mid ? 16 : 26) + '" font-weight="850" font-style="italic" font-stretch="112%" letter-spacing="1">' + net + '</text>' +
+      '<text x="' + (W - 28) + '" y="' + (H - 22) + '" text-anchor="end" fill="' + ink + '" fill-opacity=".9" font-family="Archivo WC, Archivo, Helvetica, Arial, sans-serif" font-size="' + (mid ? 16 : 26) + '" font-weight="850" font-style="italic" font-stretch="112%" letter-spacing="1">' + escapeAttr(net) + '</text>' +
       '</svg>';
     var wrap = document.createElement('span');
     wrap.className = 'card-art' + (opts.cls ? ' ' + opts.cls : '');
@@ -436,11 +453,24 @@
       root.hidden = false;
       root.appendChild(h('div', { class: 'note ask' },
         h('b', null, 'Let it find the store for you?'),
-        h('span', null, 'Each time you open the app, it names the store you\u2019re in and the card to use there. Your position is only used to find the stores around you.'),
+        h('span', null, MAP_SAYS),
         h('span', { class: 'ask-actions' },
           h('button', { class: 'btn', onclick: function () { state.locationAsked = true; saveState(); renderBanner(); } }, 'Not now'),
-          h('button', { class: 'btn primary', onclick: function () { state.locationAsked = true; state.prefs.location = true; saveState(); renderBanner(); relocate(); } }, 'Use my location'))));
+          h('button', { class: 'btn primary', onclick: function () { mapYes(); renderBanner(); relocate(); } }, 'Use my location'))));
     }
+  }
+  // What is said before the first lookup: what is read, when, who it is sent to, and that it is not us.
+  var MAP_SAYS = 'Each time you open the app, it sends your position to OpenStreetMap lookup services, never to us, to name the store you\u2019re in and the card to use there. A store name you type is looked up there too.';
+  function mapYes() { state.mapOK = true; state.locationAsked = true; state.prefs.location = true; saveState(); }
+  // The other ways in (the pin in the header, the switch and the location test under More) ask the same
+  // thing in a sheet the first time, then go on.
+  function askMap(then) {
+    if (state.mapOK === true) { then(); return; }
+    openSheet('Let it find the store for you?', [
+      h('p', null, MAP_SAYS),
+      h('p', { class: 'muted' }, 'The lookup services are photon.komoot.io and overpass.private.coffee. It only looks while the app is open, and you can turn it off any time under More. ', h('a', { href: PRIVACY_URL, target: '_blank', rel: 'noopener' }, 'Privacy policy')),
+      h('button', { class: 'btn primary block', onclick: function () { mapYes(); closeSheet(); then(); } }, 'Use my location'),
+      h('button', { class: 'btn block', onclick: closeSheet }, 'Not now')]);
   }
 
   // Activation and perk reminders sit at the top of the Wallet tab, which shows a dot until they are handled.
@@ -577,7 +607,8 @@
       }
       var clue = guessKind(name);
       showGuess(clue ? { category: clue, how: 'name' } : null);
-      if (name.length >= 3) lookupKind(name).then(function (g) { if (seq === kindSeq && g) showGuess(g); }, function () { });
+      // The map name search runs only once the person has said yes to the map lookups.
+      if (name.length >= 3 && state.mapOK === true) lookupKind(name).then(function (g) { if (seq === kindSeq && g) showGuess(g); }, function () { });
       var kinds = h('div', { class: 'kinds', role: 'group', 'aria-label': 'What kind of place is it' });
       data.categories.filter(function (c) { return c.quick && c.id !== 'other'; }).concat([cat('other')]).forEach(function (c) {
         kinds.appendChild(h('button', { style: '--tint:' + tintFor(c.id), onclick: function () { setWhere(null, c.id, shown); } }, icon(c.icon), c.id === 'other' ? 'Something else' : c.short || c.name));
@@ -952,11 +983,10 @@
   // 2. The map is asked for the named places around that fix. The search reaches past the 120 meters
   //    the answer uses, by as much as the fix might be off, so a better fix that lands inside the
   //    searched area is answered again from the same list, with no second lookup.
-  // 3. Four public map services are raced: photon.komoot.io (a fast place index) and two Overpass
-  //    servers at once, the third Overpass server two seconds later or as soon as one fails. The
-  //    first answer that names a store the app knows wins; an empty answer only counts once every
-  //    service has answered; a busy server's "runtime error" is not an answer at all. After 8
-  //    seconds the screen says the map is slow and keeps looking; after 60 it gives up.
+  // 3. Two public map services are raced: photon.komoot.io (a fast place index) and the Private.coffee
+  //    Overpass server. The first answer that names a store the app knows wins; an empty answer only
+  //    counts once both have answered; a busy server's "runtime error" is not an answer at all. The
+  //    whole lookup gets ten seconds, then the person picks the store.
   // 4. The stores found around a spot are kept on this phone for 30 days, so a place you have been
   //    before is answered without asking the map again (refreshed quietly after 3 days).
   // 5. "You're at" is only said when it is sure: the position is inside the place's footprint, or
@@ -1230,11 +1260,12 @@
         return out;
       });
   }
+  // Two services, asked together. The main Overpass server (overpass-api.de) is not here on purpose: its
+  // usage policy does not allow commercial apps. overpass.kumi.systems is the old name of the Private.coffee
+  // server, so it was the same service twice.
   var SOURCES = [
     { host: 'photon.komoot.io', ask: askPhoton },
-    { host: 'overpass-api.de', ask: askOverpass('https://overpass-api.de/api/interpreter') },
-    { host: 'overpass.private.coffee', ask: askOverpass('https://overpass.private.coffee/api/interpreter') },
-    { host: 'overpass.kumi.systems', ask: askOverpass('https://overpass.kumi.systems/api/interpreter') }
+    { host: 'overpass.private.coffee', ask: askOverpass('https://overpass.private.coffee/api/interpreter') }
   ];
   function sameSpot(a, b) { return (a.t.name || a.t.brand) === (b.t.name || b.t.brand) && haversine(a.lat, a.lon, b.lat, b.lon) < 30; }
   // The race. The first answer that names a store the app knows (within 120 meters) wins at once.
@@ -1692,7 +1723,7 @@
     var out = [];
     function say(text) { out.push(text); lines.appendChild(h('p', null, text)); }
     var copyBtn = h('button', { class: 'btn block', onclick: function () { copyText(out.join('\n')).then(function () { toast('Copied'); }, function () { toast('Could not copy'); }); } }, 'Copy the results');
-    openSheet('Location test', [h('p', { class: 'muted' }, 'Each step runs on this phone and shows what came back. Send a screenshot of this if the store does not show up.'), lines, copyBtn]);
+    openSheet('Location test', [h('p', { class: 'muted' }, 'Each step runs on this phone and shows what came back: it asks the phone for its position and sends it to each map service. Send a screenshot of this if the store does not show up.'), lines, copyBtn]);
     say(buildLine() + ' ' + (NATIVE ? 'The ' + (NATIVE.platform === 'ios' ? 'iPhone' : 'Android') + ' app.' : navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Opened from the home screen.' : 'Opened in the browser.'));
     say('Location setting in the app: ' + (state.prefs.location ? 'on' : 'off') + '.');
     var t0 = Date.now();
@@ -1875,7 +1906,7 @@
     function onHide() { if (document.hidden) { stopCamera(); clear(box); } }
     document.addEventListener('visibilitychange', onHide);
     var firstTime = !ocrWorker;
-    if (firstTime) status.textContent = 'Getting the reader ready, first time only (about 6 MB)\u2026';
+    if (firstTime) status.textContent = READER_WAIT;
     loadOcr().then(function (w) { worker = w; if (alive) { status.textContent = 'Hold the card flat inside the frame.'; next(); } }, function () { if (alive) fail('reader'); });
     navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (s) {
       if (!alive) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -1888,7 +1919,7 @@
 
     function fail(why) {
       stopCamera(); clear(box);
-      var msg = why === 'reader' ? ['Could not load the card reader. ', 'It downloads once, about 6 MB; check the connection and try again.']
+      var msg = why === 'reader' ? ['Could not load the card reader. ', READER_FAIL]
         : why === 'blocked' ? ['The camera is turned off for this app. ', 'Allow it in the browser\u2019s settings for this site, or take a photo of the card instead.']
         : ['Could not open the camera. ', 'Take a photo of the card instead, or search for it by name below.'];
       box.appendChild(h('div', { class: 'note' }, h('b', null, msg[0]), msg[1]));
@@ -1951,7 +1982,7 @@
       box.appendChild(status);
       var firstTime = !ocrWorker, url = URL.createObjectURL(file), img = new Image(), worker = null;
       loadOcr(function (m) {
-        if (firstTime && m && /loading/.test(m.status || '')) status.textContent = 'Getting the reader ready, first time only (about 6 MB)\u2026';
+        if (firstTime && m && /loading/.test(m.status || '')) status.textContent = READER_WAIT;
         else if (m && m.status === 'recognizing text') status.textContent = 'Reading the card\u2026 ' + Math.round((m.progress || 0) * 100) + '%';
       }).then(function (w) {
         worker = w;
@@ -1978,7 +2009,7 @@
       }).catch(function (e) {
         URL.revokeObjectURL(url);
         clear(box);
-        box.appendChild(h('div', { class: 'note' }, h('b', null, e && e.message === 'reader' ? 'Could not load the card reader. ' : 'Could not read that photo. '), e && e.message === 'reader' ? 'It downloads once, about 6 MB; check the connection and try again.' : 'Try again, or search for the card by name below.'));
+        box.appendChild(h('div', { class: 'note' }, h('b', null, e && e.message === 'reader' ? 'Could not load the card reader. ' : 'Could not read that photo. '), e && e.message === 'reader' ? READER_FAIL : 'Try again, or search for the card by name below.'));
       });
     });
     document.body.appendChild(input); input.click(); setTimeout(function () { if (input.parentNode) input.parentNode.removeChild(input); }, 60000);
@@ -2472,8 +2503,11 @@
     var ps = h('div', { class: 'section' }, h('h2', null, 'Paying'));
     ps.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'I usually pay with my phone'), h('span', null, 'Apple Pay or Google Pay. A few cards pay more this way.')),
       h('button', { class: 'switch' + (state.prefs.payMethod === 'wallet' ? ' on' : ''), role: 'switch', 'aria-checked': state.prefs.payMethod === 'wallet' ? 'true' : 'false', 'aria-label': 'Pay with phone by default', onclick: function () { state.prefs.payMethod = state.prefs.payMethod === 'wallet' ? 'card' : 'wallet'; ctx.payMethod = state.prefs.payMethod; saveState(); renderMore(); } })));
-    ps.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Find my store when I open the app'), h('span', null, PREVIEW ? 'Available in the installed app, not in this preview.' : 'Looks up the stores around you each time you open it. The stores it finds stay on this phone for 30 days.')),
-      h('button', { class: 'switch' + (state.prefs.location ? ' on' : ''), role: 'switch', 'aria-checked': state.prefs.location ? 'true' : 'false', 'aria-label': 'Use location', disabled: PREVIEW ? true : null, onclick: function () { state.prefs.location = !state.prefs.location; state.locationAsked = true; saveState(); renderMore(); if (state.prefs.location) relocate(); else forgetPlaces(); } })));
+    ps.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Find my store when I open the app'), h('span', null, PREVIEW ? 'Available in the installed app, not in this preview.' : 'Sends your position to OpenStreetMap lookup services each time you open it, never to us. The stores it finds stay on this phone for 30 days.')),
+      h('button', { class: 'switch' + (state.prefs.location ? ' on' : ''), role: 'switch', 'aria-checked': state.prefs.location ? 'true' : 'false', 'aria-label': 'Use location', disabled: PREVIEW ? true : null, onclick: function () {
+        if (state.prefs.location) { state.prefs.location = false; state.locationAsked = true; saveState(); renderMore(); forgetPlaces(); return; }
+        askMap(function () { state.prefs.location = true; state.locationAsked = true; saveState(); renderMore(); relocate(); });
+      } })));
     var note = state.prefs.location ? lookupNote() : null;
     if (note) ps.appendChild(note);
     if ((state.myPlaces || []).length) {
@@ -2485,7 +2519,7 @@
       });
       mp.appendChild(ul); ps.appendChild(mp);
     }
-    if (!PREVIEW) ps.appendChild(h('button', { class: 'btn block', onclick: openLocationTest }, 'Test location on this phone'));
+    if (!PREVIEW) ps.appendChild(h('button', { class: 'btn block', onclick: function () { askMap(openLocationTest); } }, 'Test location on this phone'));
     ps.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Show what a new card would add'), h('span', null, 'In Best cards for the place you are at: what the best card you don\u2019t have would add in a year, after its fee.')),
       h('button', { class: 'switch' + (state.prefs.showAnywhere !== false ? ' on' : ''), role: 'switch', 'aria-checked': state.prefs.showAnywhere !== false ? 'true' : 'false', 'aria-label': 'Show the best card I do not have', onclick: function () { state.prefs.showAnywhere = state.prefs.showAnywhere === false; saveState(); renderMore(); } })));
     ps.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'I am outside the US'), h('span', null, 'Counts foreign transaction fees against each card.')),
@@ -2530,10 +2564,11 @@
     var as = h('div', { class: 'section' }, h('h2', null, 'About'),
       h('div', { class: 'box small' },
         h('p', null, h('b', null, 'Witch Card'), ' by Tompkins Software Systems. The witch is for fun; the answers are arithmetic on your own cards. No magic. Just math.'),
-        h('p', { style: 'margin-top:8px' }, 'Nothing to sign up for. Your card list, purchases and settings stay on this phone. The only thing that leaves it is an anonymous nearby-places lookup when you use location, and the stores it finds are remembered on this phone for 30 days so a return visit is instant. Scanning a card happens on this phone too: letters only, never the number, and the photo is dropped as soon as the card is matched.'),
+        h('p', { style: 'margin-top:8px' }, 'Nothing to sign up for. Your cards and settings stay on this phone' + (NATIVE && NATIVE.platform !== 'ios' ? ', and in your phone\u2019s own Google backup when that is on' : '') + '. With location on, your position goes to OpenStreetMap lookup services to find the stores around you, and so does a store name you type that the app does not know. Neither is ever sent to us. The stores it finds are remembered on this phone for 30 days so a return visit is instant. Scanning a card happens on this phone too: letters only, never the number, and the photo is dropped as soon as the card is matched. ', h('a', { href: PRIVACY_URL, target: '_blank', rel: 'noopener' }, 'Privacy policy')),
         h('p', { style: 'margin-top:8px', class: 'pledge' }, 'Made by a cardholder, not a bank. No sponsors. No ads, ever. No subscription, ever. 99 cents once, for life.'),
         h('p', { style: 'margin-top:8px' }, h('b', null, 'About the card pictures. '), 'Drawn, not real. Partly because we are cheap asses, mostly because the real designs are trademarked and we are not spending eternity in court over a picture. The sites with the real pictures have a deal with the bank and get paid when you click. We get squat, on purpose.'),
         h('p', { style: 'margin-top:8px' }, 'Independent of every bank and card network. No bank pays for placement, no referral links, no sponsored cards; the ranking is arithmetic on your own cards. Rates and terms change; the issuer’s agreement wins. Point values are estimates.'),
+        h('p', { style: 'margin-top:8px' }, 'Store and place names come from OpenStreetMap. \u00A9 ', h('a', { href: OSM_URL, target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), '.'),
         h('p', { style: 'margin-top:8px' }, 'Questions or a wrong number: ', h('a', { href: 'mailto:' + CONTACT }, CONTACT)),
         h('p', { style: 'margin-top:8px', class: 'muted' }, buildLine()),
         NATIVE ? h('p', { style: 'margin-top:8px', class: 'muted phone-line' }, phoneLine()) : null));
@@ -2543,7 +2578,13 @@
   }
   function confirmReset() {
     openSheet('Erase everything?', [h('p', null, 'This removes your cards, goals and logged purchases from this phone. Card data comes back on the next load.'),
-      h('button', { class: 'btn danger block', onclick: function () { try { localStorage.removeItem(STATE_KEY); } catch (e) { } forgetPlaces(); state = loadState(); rebuildCards(); ctx = { merchant: null, category: null, customName: '', amount: '', payMethod: 'card' }; closeSheet(); showView('pay'); toast('Erased'); } }, 'Yes, erase'),
+      h('button', { class: 'btn danger block', onclick: function () {
+        try { localStorage.removeItem(STATE_KEY); } catch (e) { }
+        forgetPlaces(); state = loadState();
+        // In the Android app the wallet is also in the state file, which Google backup copies; erase that too,
+        // at once, or the wallet returns from the file the next time the app starts.
+        if (NATIVE) { state.erasedAt = Date.now(); saveState(true); }
+        rebuildCards(); ctx = { merchant: null, category: null, customName: '', amount: '', payMethod: 'card' }; closeSheet(); showView('pay'); toast('Erased'); } }, 'Yes, erase'),
       h('button', { class: 'btn block', onclick: closeSheet }, 'Keep it')]);
   }
   function exportCode() { try { return 'WC1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ wallet: state.wallet, prefs: state.prefs, customCards: state.customCards, myPlaces: state.myPlaces })))); } catch (e) { return ''; } }
@@ -2552,7 +2593,7 @@
       code = (code || '').trim(); if (code.indexOf('WC1.') !== 0) return false;
       var obj = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
       if (!obj || !Array.isArray(obj.wallet)) return false;
-      state.wallet = obj.wallet; state.prefs = obj.prefs || state.prefs; state.prefs.redeem = state.prefs.redeem || {}; state.customCards = obj.customCards || []; state.myPlaces = Array.isArray(obj.myPlaces) ? obj.myPlaces : state.myPlaces; state.onboarded = true; rebuildCards(); saveState(); return true;
+      state.wallet = obj.wallet; state.prefs = obj.prefs || state.prefs; state.prefs.redeem = state.prefs.redeem || {}; mapRule(state); state.customCards = obj.customCards || []; state.myPlaces = Array.isArray(obj.myPlaces) ? obj.myPlaces : state.myPlaces; state.onboarded = true; rebuildCards(); saveState(); return true;
     } catch (e) { return false; }
   }
   function copyText(t) { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); return Promise.reject(); }
@@ -2569,7 +2610,7 @@
   function bind() {
     document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { showView(b.getAttribute('data-view')); }); });
     document.getElementById('btn-start').addEventListener('click', function () { openAddCards(true); });
-    document.getElementById('btn-locate').addEventListener('click', function () { showView('pay'); relocate(); });
+    document.getElementById('btn-locate').addEventListener('click', function () { showView('pay'); askMap(function () { renderBanner(); relocate(); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hiddenAt = Date.now(); return; }

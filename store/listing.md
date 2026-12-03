@@ -20,7 +20,7 @@ Every perk on one screen. Credits, rotating categories, protections and what a p
 
 Add cards by name, never a number. Point the camera at a card and it reads the name on the front, on your phone; the picture is dropped right after. Or search the list of more than 230 cards, or add your own. New cards and rate changes show up on their own, with no app update.
 
-Nothing leaves your phone. No account, no sign-in, no server of ours. Your wallet lives on your phone and in your phone's own Google backup. Where you are standing is looked up on OpenStreetMap, the open map, and is not kept anywhere.
+Your wallet stays on your phone. No account and no sign-in. Your cards live on your phone and in your phone's own Google backup, and we never receive them. Location is off until you turn it on. Then where you are standing is looked up on OpenStreetMap, the open map, and is never sent to us.
 
 Nobody pays for a spot. No ads, no sponsors, no referral links. The card pictures are drawn by us, not the banks' artwork, because the sites that show the real ones get paid when you click, and this app does not. No magic. Just math.
 
@@ -30,7 +30,7 @@ Made by TSS, Tompkins Software Systems LLC. Support: tompkinssoftwaresystems.com
 
 **What's new (release notes, 500 max):** First release. Finds the store you are in and names the card to use there, ranks the rest of your wallet, grades it from weak to great by kind of place, shows every card's perks and activation on one screen, and reads a card's name with the camera.
 
-**Category:** Finance. **Tags:** credit cards, rewards, cash back, points. **Contact email:** admin@tompkinssoftwaresystems.com. **Website:** https://tompkinssoftwaresystems.com/witch-card/. **Privacy policy URL:** https://tompkinssoftwaresystems.com/privacy.html#witch-card
+**Category:** Finance. **Tags:** credit cards, rewards, cash back, points. **Contact email:** admin@tompkinssoftwaresystems.com. **Website:** https://tompkinssoftwaresystems.com/products/witch-card.html (the product page; the short address /witch-card/ forwards into the web app, which is the wrong place to send someone from a store page). **Privacy policy URL:** https://tompkinssoftwaresystems.com/privacy.html#witch-card
 
 ## The screenshots
 

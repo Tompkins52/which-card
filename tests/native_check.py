@@ -25,7 +25,7 @@ STUB = """
 window.__wc = { saved: [], dark: [], ready: 0, minimized: 0, back: null, file: window.__wcFile || null };
 window.WCNative = {
   platform: 'android',
-  saveState: function (t) { window.__wc.saved.push(t); return Promise.resolve(); },
+  saveState: function (t) { window.__wc.saved.push(t); try { sessionStorage.setItem('__wcfile', t); } catch (e) { } return Promise.resolve(); },
   loadState: function () { return Promise.resolve(window.__wc.file); },
   setDark: function (d) { window.__wc.dark.push(d); return Promise.resolve(); },
   onBack: function (fn) { window.__wc.back = fn; },
@@ -171,6 +171,46 @@ def main():
         saved = json.loads(json.dumps(built)); saved["cards"]["version"] = "2099-02-02"
         run(None, saved, "offline, a saved list newer than the built-in one stays", ["saved", "2099-02-02"])
         run(newer, saved, "the site's list replaces a saved one", ["live", "2099-01-01"])
+
+        # 4. Erase everything: the state file is emptied too, so the wallet does not come back on the next
+        #    start. The file here lasts across reloads the way the real one does: the last text saved, or
+        #    the starting file.
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        live_route(ctx, None)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.add_init_script("window.__wcFile = sessionStorage.getItem('__wcfile') || %s;" % json.dumps(json.dumps(FILE_STATE)))
+        page.add_init_script(STUB)
+
+        def wallet_size():
+            return page.evaluate("(JSON.parse(localStorage.getItem('whichcard.state.v1') || '{}').wallet || []).length")
+
+        def erase():
+            page.click("text=More")
+            page.wait_for_timeout(400)
+            page.click("text=Erase everything on this phone")
+            page.wait_for_timeout(400)
+            page.click("text=Yes, erase")
+            page.wait_for_timeout(900)
+
+        page.goto(base, wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        check(wallet_size() == 2, "before the erase the wallet from the state file is there")
+        erase()
+        held = page.evaluate("sessionStorage.getItem('__wcfile')")
+        check(held is not None and json.loads(held)["wallet"] == [], "Erase everything empties the state file")
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        check(wallet_size() == 0 and "Sapphire Reserve" not in page.inner_text("body"), "after the erase and a restart the wallet stays empty")
+        # The write that did not land (the app closed in the same moment): the file still holds the old
+        # wallet, the phone's own storage holds the erase. The erase wins and the file is put right.
+        page.evaluate("sessionStorage.setItem('__wcfile', %s)" % json.dumps(json.dumps(FILE_STATE)))
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        check(wallet_size() == 0, "an erase whose file write did not land still holds after a restart")
+        held = page.evaluate("sessionStorage.getItem('__wcfile')")
+        check(held is not None and json.loads(held)["wallet"] == [], "and the state file is emptied then")
+        ctx.close()
         b.close()
     srv.shutdown()
     check(not errors, "no page errors (%s)" % (errors[:1] if errors else ""))

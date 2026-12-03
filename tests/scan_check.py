@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     page.click('.sheet .scan-btn')
     page.wait_for_selector('.scan .cam video', timeout=10000)
     page.wait_for_timeout(800)
-    page.click('.sheet .close')
+    page.click('.sheet .head-action')   # Done, which took the close cross's place at the top of this sheet
     page.wait_for_timeout(300)
     check(page.evaluate('window.__camStopped') > before, 'closing the sheet while it looks turns the camera off')
 

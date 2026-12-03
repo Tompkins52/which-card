@@ -25,7 +25,7 @@ SITE = tempfile.mkdtemp(prefix='wc-site-')
 def assemble():
     for name in ['index.html', 'app.css', 'app.js', 'engine.js', 'sw.js', 'manifest.webmanifest']:
         shutil.copy(os.path.join(ROOT, name), SITE)
-    for d in ['icons', 'data', 'fonts']:
+    for d in ['icons', 'data', 'fonts', 'vendor', 'img']:   # the folders the deploy copies (.github/workflows/pages.yml)
         shutil.copytree(os.path.join(ROOT, d), os.path.join(SITE, d), dirs_exist_ok=True)
     out = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'stamp_sw.py'), SITE], capture_output=True, text=True)
     if out.returncode:
