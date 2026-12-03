@@ -392,6 +392,9 @@ button.strip:focus-visible { outline: 3px solid var(--gold); outline-offset: -3p
 button.link { all: unset; cursor: pointer; color: var(--accent); font-weight: 650; text-decoration: underline; }
 .card-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px; width: 100%; text-align: left; border-bottom: 1px solid var(--line); }
 .card-list > .card-row:last-child, .card-list > :last-child .card-row { border-bottom: 0; }
+/* A search with no card: what to do next, inside the list's box. */
+.card-list .no-match { display: grid; gap: 12px; padding: 16px; }
+.card-list .no-match .hint { margin: 0; text-align: center; }
 .card-row b { display: block; font-size: .96rem; font-weight: 680; }
 .card-row span { display: block; color: var(--muted); font-size: .82rem; }
 .card-row .add { font-weight: 720; color: var(--accent); }

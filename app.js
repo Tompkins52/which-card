@@ -8,6 +8,12 @@
   var STATE_KEY = 'whichcard.state.v1';
   var DATA_KEY = 'whichcard.data.v1';
   var DATA_FILES = ['categories', 'merchants', 'cards', 'bonuses', 'valuations'];
+  // The phone app carries the card list from the day it was built and also asks the site for the current
+  // one (on start, and again on coming back after six hours), so a rate or card change reaches phones
+  // without a store release. A data change an older app could not read raises cards.format; an app whose
+  // DATA_FORMAT is lower keeps the copy it has.
+  var LIVE_DATA = 'https://witch-card.tompkinssoftwaresystems.com/data/';
+  var DATA_FORMAT = 1, LIVE_WAIT = 10000, LIVE_AGAIN = 6 * 3600000;
   var CONTACT = 'admin@tompkinssoftwaresystems.com';
 
   var data = null;
@@ -58,21 +64,87 @@
   function walletEntry(cardId) { for (var i = 0; i < state.wallet.length; i++) if (state.wallet[i].cardId === cardId) return state.wallet[i]; return null; }
 
   /* ---------- data ---------- */
+  // Where the card list in use came from: 'site' (the web app), or in the phone app 'live' (the site's
+  // current list), 'saved' (the last list it got) or 'built-in' (the one it was built with). Kept on the
+  // page as data-card-data and data-card-version for the checks.
+  var started = false, dataSource = NATIVE ? 'built-in' : 'site', builtIn = null, liveCheckedAt = 0;
+  function markData() {
+    document.documentElement.setAttribute('data-card-data', dataSource);
+    if (data) document.documentElement.setAttribute('data-card-version', data.version);
+  }
+  function olderThan(a, b) { return String(a.cards.version) < String(b.cards.version); }
   function loadData() {
     var inline = window.__WHICHCARD_DATA;
     if (inline) { data = normalizeData(inline); return Promise.resolve(data); }
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); } catch (e) { cached = null; }
     if (cached) data = normalizeData(cached);
+    if (NATIVE) return loadAppData(cached);
     var fresh = fetchData().then(function (d) {
       if (!d) return data;
       var changed = !cached || cached.cards.version !== d.cards.version;
       data = normalizeData(d);
       try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
+      markData();
       if (cached && changed) { toast('Card data updated (' + fmtLongDate(d.cards.version) + ')'); renderAll(); }
       return data;
     });
+    markData();
     return cached ? Promise.resolve(data) : fresh;
+  }
+  // The phone app opens at once on the newer of its saved list and its built-in one (an app update can
+  // bring a newer built-in list), then asks the site in the background and moves to the site's list.
+  function loadAppData(cached) {
+    if (cached) dataSource = 'saved';
+    return fetchSet('data/').catch(function () { return null; }).then(function (built) {
+      builtIn = built;
+      if (built && (!cached || olderThan(cached, built))) {
+        data = normalizeData(built); dataSource = 'built-in';
+        try { localStorage.setItem(DATA_KEY, JSON.stringify(built)); } catch (e) { /* ignore */ }
+      }
+      markData();
+      if (!data) return refreshLive().then(function () { return data; });  // no list at all yet: wait for the site's
+      refreshLive();
+      return data;
+    });
+  }
+  // Asks the site for the current list. Resolves 'updated', 'same', 'older' (the site's list is older than
+  // the built-in one, so it is not used) or 'unreached'. quiet: the caller says what happened.
+  function refreshLive(quiet) {
+    liveCheckedAt = Date.now();
+    return fetchLive().then(function (live) {
+      if (!live) return 'unreached';
+      if (builtIn && olderThan(live, builtIn)) return 'older';
+      var text = JSON.stringify(live), before = null;
+      try { before = localStorage.getItem(DATA_KEY); } catch (e) { /* ignore */ }
+      var newDate = !data || data.version !== live.cards.version;
+      dataSource = 'live';
+      if (before === text && data) { markData(); return 'same'; }
+      data = normalizeData(live); rebuildCards();
+      try { localStorage.setItem(DATA_KEY, text); } catch (e) { /* ignore */ }
+      markData();
+      if (started && !quiet) { renderAll(); if (newDate && state.wallet.length) toast('Card data updated (' + fmtLongDate(live.cards.version) + ')'); }
+      return 'updated';
+    });
+  }
+  function fetchLive() {
+    if (navigator.onLine === false) return Promise.resolve(null);
+    var c = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = c ? setTimeout(function () { c.abort(); }, LIVE_WAIT) : 0;
+    return fetchSet(LIVE_DATA, c ? c.signal : null).then(function (d) { clearTimeout(t); return readable(d) ? d : null; }, function () { clearTimeout(t); return null; });
+  }
+  // A list this app can use: every part there, and not in a newer format than it knows.
+  function readable(d) {
+    return !!(d && d.cards && Array.isArray(d.cards.cards) && d.cards.cards.length && d.cards.version && (d.cards.format || 1) <= DATA_FORMAT &&
+      d.categories && Array.isArray(d.categories.categories) && d.merchants && Array.isArray(d.merchants.merchants) &&
+      d.bonuses && d.valuations && d.valuations.programs);
+  }
+  function fetchSet(base, signal) {
+    return Promise.all(DATA_FILES.map(function (name) {
+      return fetch(base + name + '.json?v=' + Date.now(), signal ? { cache: 'no-store', signal: signal } : { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); });
+    })).then(function (parts) {
+      var d = {}; DATA_FILES.forEach(function (n, i) { d[n] = parts[i]; }); return d;
+    });
   }
   // A card's choice options can be renamed in the data (Cash+ dining became fast food): saved
   // picks carry over to the new name so nobody has to pick again.
@@ -88,13 +160,10 @@
     });
     if (changed) saveState();
   }
+  // The web app: the list on the site it was opened from.
   function fetchData() {
     if (!navigator.onLine && typeof navigator.onLine === 'boolean') return Promise.resolve(null);
-    return Promise.all(DATA_FILES.map(function (name) {
-      return fetch('data/' + name + '.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); });
-    })).then(function (parts) {
-      var d = {}; DATA_FILES.forEach(function (n, i) { d[n] = parts[i]; }); return d;
-    }).catch(function () { return null; });
+    return fetchSet('data/').catch(function () { return null; });
   }
   function normalizeData(d) {
     var out = {
@@ -1363,6 +1432,9 @@
   function openAddCards(intro) {
     var filter = { issuer: 'All', q: '' };
     justAdded = null;
+    // Small banks and credit unions are not all in the list: adding a card by hand sits at the top, and
+    // again wherever a search comes up empty, so nobody has to scroll past two hundred cards to find it.
+    function notHere() { return h('button', { class: 'btn block not-here', onclick: function () { openCustomCard(null, intro); } }, icon('plus'), 'My card isn’t here'); }
     var list = h('div', { class: 'card-list' });
     var issuers = ['All'];
     data.cards.forEach(function (c) { if (issuers.indexOf(c.issuer) < 0) issuers.push(c.issuer); });
@@ -1383,7 +1455,7 @@
         if (q && (c.name + ' ' + c.issuer).toLowerCase().indexOf(q) < 0) return false;
         return true;
       }).sort(function (a, b) { return listRank(a) - listRank(b); });
-      if (!shown.length) list.appendChild(h('p', { class: 'hint' }, 'No card matches. Try another name.'));
+      if (!shown.length) list.appendChild(h('div', { class: 'no-match' }, h('p', { class: 'hint' }, 'No card matches that name.'), notHere()));
       shown.forEach(function (c) {
         var inWallet = !!walletEntry(c.id);
         list.appendChild(h('button', { class: 'card-row' + (inWallet ? ' in' : '') + (c.id === justAdded ? ' just' : ''), style: '--card:' + c.color, onclick: function () { justAdded = walletEntry(c.id) ? null : c.id; toggleCard(c); drawList(); } },
@@ -1399,9 +1471,8 @@
     if (intro) nodes.push(h('div', { class: 'hero-copy' }, h('div', { class: 'steps' }, h('i', { class: 'on' }), h('i')), h('p', { class: 'muted' }, 'Tap every card you carry. Just the names, never a card number.')));
     var scanBox = h('div', { class: 'scan' });
     if (!PREVIEW) nodes.push(h('button', { class: 'btn block scan-btn', onclick: function () { scanCard(scanBox, drawList); } }, icon('camera'), 'Scan a card with the camera'), scanBox);
-    nodes.push(search, chips, list,
+    nodes.push(notHere(), search, chips, list,
       h('div', { class: 'note buddy' }, h('b', null, 'Why do the cards look like that? '), 'Yeah, those are not the real card pictures. Is it because we are cheap asses? Partially. Mostly it is because every one of those designs is trademarked, and the banks would keep our asses in court until the sun burns out. That should tell you something, though: the sites with the real pictures have a deal with the bank and get paid every time you click. We get squat. Nobody pays for a spot here, nobody buys your info, and the only thing we want from you is 99 cents and a good pump story.'),
-      h('button', { class: 'btn block', onclick: function () { openCustomCard(null, intro); } }, icon('plus'), 'My card isn\u2019t here'),
       h('button', { class: 'btn primary block', onclick: function () { closeSheet(); } }, 'Done'));
     // Done sits up top as well as at the end: after scanning or tapping a few cards nobody should have to
     // scroll past two hundred more to leave.
@@ -2428,8 +2499,22 @@
     root.appendChild(ts);
 
     var ds = h('div', { class: 'section' }, h('h2', null, 'Card data'));
-    ds.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Checked ' + fmtLongDate(data.verified)), h('span', null, data.cards.length + ' cards, ' + data.merchants.length + ' stores. Rates come from issuer pages and are reviewed daily.')),
-      PREVIEW ? null : h('button', { class: 'btn', onclick: function () { toast('Checking for new data'); fetchData().then(function (d) { if (!d) { toast('Could not reach the data file'); return; } var changed = d.cards.version !== data.version; data = normalizeData(d); rebuildCards(); try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) { } toast(changed ? 'Updated to ' + fmtLongDate(d.cards.version) : 'Already up to date'); renderMore(); }); } }, 'Refresh')));
+    ds.appendChild(h('div', { class: 'row' }, h('span', { class: 't' }, h('b', null, 'Checked ' + fmtLongDate(data.verified)), h('span', null, data.cards.length + ' cards, ' + data.merchants.length + ' stores. Rates come from the issuers’ own pages, which are checked for changes every day.')),
+      PREVIEW ? null : h('button', { class: 'btn', onclick: function () {
+        toast('Checking for new data');
+        var before = data.version;
+        var check = NATIVE ? refreshLive(true) : fetchData().then(function (d) {
+          if (!d) return 'unreached';
+          data = normalizeData(d); rebuildCards(); markData();
+          try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
+          return 'updated';
+        });
+        check.then(function (r) {
+          if (r === 'unreached') { toast('Could not reach the card list'); return; }
+          toast(data.version !== before ? 'Updated to ' + fmtLongDate(data.version) : 'Already up to date');
+          renderMore();
+        });
+      } }, 'Refresh')));
     root.appendChild(ds);
 
     var ms = h('div', { class: 'section' }, h('h2', null, 'Move to another phone'), h('p', { class: 'small muted' }, 'Your cards and settings live only on this phone. Copy a setup code here and paste it on the other one.'));
@@ -2486,6 +2571,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (NATIVE && Date.now() - liveCheckedAt > LIVE_AGAIN) refreshLive();  // a phone app can stay open for days
       if (!state.prefs.location || view !== 'pay' || !state.wallet.length || !state.disclaimed || !canLocate()) return;
       if (!ctx.merchant && !ctx.category) { locate(); return; }
       if (hiddenAt && Date.now() - hiddenAt > AWAY && !pickedJustNow()) relocate();
@@ -2530,6 +2616,7 @@
   }
 
   function start() {
+    started = true;
     bind();
     applyTheme();
     waves();

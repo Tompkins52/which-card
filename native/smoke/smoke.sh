@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the debug build on an Android emulator and checks that it starts, shows the app, restores its state file,
-# survives an Auto Backup round trip (backup, wipe, restore), lays out under the status bar without the header
+# survives an Auto Backup round trip (backup, wipe, restore), gets the card list from the site, lays out under the status bar without the header
 # covering the page, comes back right after the keyboard, and can open the camera for the card scanner.
 # Used by .github/workflows/android.yml. Usage: smoke.sh path/to/app-debug.apk
 set -euo pipefail
@@ -142,6 +142,16 @@ screen 03-after-restore
 UI="$(ui_text)"; echo "$UI" > "$OUT/03-text.txt"
 echo "$UI" | grep -q "Sapphire Reserve\|Freedom Unlimited\|Costco" || fail "after the restore the wallet is not on screen"
 ok "after the restore the app opens with its wallet"
+
+# 3b. The card list: the app asks the site for the current one (the real WebView, the real network, the site's CORS).
+CD=""
+for n in 1 2 3 4 5; do
+  CD="$(wv "document.documentElement.getAttribute('data-card-data') + ' ' + document.documentElement.getAttribute('data-card-version')" || true)"
+  case "$CD" in live\ *) break ;; esac
+  sleep 2
+done
+echo "$CD" > "$OUT/03b-card-data.txt"
+case "$CD" in live\ *) ok "the card list comes from the site ($CD)" ;; *) fail "the app did not get the card list from the site (it has: $CD)" ;; esac
 
 # 4. Layout under the system bars: the header below the status bar, nothing hidden behind it, on Pay and on Wallet.
 M="$(metrics)"; echo "$M" > "$OUT/04-pay.json"
