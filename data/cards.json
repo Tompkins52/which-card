@@ -8091,7 +8091,8 @@
    "watchOut": [
     "Welcome bonus is unavailable if you received a new account bonus for a Citi AAdvantage Business account in the past 48 months",
     "Citi lists no purchase or travel protections for this card",
-    "Miles have no cash redemption"
+    "Miles have no cash redemption",
+    "From January 24, 2027 the annual fee rises to $150 (charged at your first renewal after that date), and the card adds 3x on AAdvantage Hotels and Cars bookings and 2x on one category you choose each quarter (U.S. shipping, office supply stores or U.S. advertising)"
    ],
    "sourceUrl": "https://www.citi.com/credit-cards/citi-aadvantage-business-credit-card",
    "sourceUrls": [
@@ -8410,7 +8411,8 @@
     "Miles are only useful if you fly American and its partners; there is no cash-out option",
     "Citi removed shopping and travel protections from its AAdvantage consumer cards in 2019 and has not listed any on this card's page",
     "The $125 flight discount requires $20,000 of spend in a cardmembership year and renewing the card",
-    "Checked bag and boarding perks apply only to American Airlines domestic itineraries"
+    "Checked bag and boarding perks apply only to American Airlines domestic itineraries",
+    "From January 24, 2027 the annual fee rises to $150 (charged at your first renewal after that date; new cardholders still pay $0 the first year), and the card adds 3x on AAdvantage Hotels and Cars bookings and 2x on select streaming, rides and rail and EV charging"
    ],
    "sourceUrl": "https://www.citi.com/credit-cards/citi-aadvantage-platinum-select-world-elite-mastercard",
    "sourceUrls": [
@@ -9490,7 +9492,16 @@
       "activateBy": "2026-12-31",
       "label": "Restaurants, Entertainment, Utilities"
      },
-     "2027-Q1": null
+     "2027-Q1": {
+      "categories": [
+       "groceries",
+       "home-improvement",
+       "department-store"
+      ],
+      "merchants": [],
+      "activateBy": "2027-03-31",
+      "label": "Grocery Stores (excluding Walmart and Target), Home Improvement Stores, Department Stores"
+     }
     },
     "activationUrl": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html"
    },
@@ -9502,10 +9513,10 @@
     "The 5% applies to the first $1,500 in combined purchases in the quarter's categories, then 1%; that is a maximum of $75 bonus per quarter",
     "Q4 2026 (Oct 1 to Dec 31) is restaurants, entertainment and utilities; activation opened September 1, 2026 and can be done any time before you buy",
     "Cashback Match doubles all cash back earned in your first 12 months as a new cardholder, with no cap; after year one there is no match",
-    "Discover accounts are moving to Capital One in waves from July 27, 2026 through 2027; the 5% program, caps and no annual fee stay the same, and migrated accounts activate categories in the Capital One app"
+    "Discover accounts are moving to Capital One in waves from July 27, 2026 through 2027; the 5% program, caps and no annual fee stay the same, and migrated accounts activate categories in the Capital One app",
+    "Q1 2027 (Jan 1 to Mar 31) is grocery stores (not Walmart or Target), home improvement stores and department stores; activation opened December 1, 2026, and only purchases after you activate earn 5%"
    ],
    "watchOut": [
-    "Q1 2027 categories had not been announced as of October 28, 2026; Discover usually posts the next quarter in mid December",
     "Restaurants inside hotels or stores and bakeries may not code as restaurants; entertainment excludes golf courses, country clubs and streaming or subscription services; utilities excludes in-store retail purchases for internet, cable or phone service and payments through landlords or HOAs",
     "Discover has no purchase protection, extended warranty, cell phone protection or rental car coverage",
     "Discover network acceptance abroad is narrower than Visa or Mastercard even though there is no foreign transaction fee"
@@ -9517,9 +9528,10 @@
     "https://www.nerdwallet.com/credit-cards/news/discover-bonus-categories-q4-2026",
     "https://dannydealguru.com/discover-5-bonus-categories-for-q4-2026/",
     "https://thepointsguy.com/news/discover-capital-one-migration-2026/",
-    "https://www.bankrate.com/credit-cards/reviews/discover-it-cash-back-benefits-guide/"
+    "https://www.bankrate.com/credit-cards/reviews/discover-it-cash-back-benefits-guide/",
+    "https://www.capitalone.com/about/newsroom/discover-reveals-5-percent-cash-back-categories-for-q1-2027/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Discover's own calendar page was returning an error at check time, so the Q4 2026 wording and the 2026 calendar come from NerdWallet, Bankrate, AwardWallet and Danny the Deal Guru, all of which agree",
@@ -9740,7 +9752,16 @@
       "activateBy": "2026-12-31",
       "label": "Restaurants, Entertainment, Utilities"
      },
-     "2027-Q1": null
+     "2027-Q1": {
+      "categories": [
+       "groceries",
+       "home-improvement",
+       "department-store"
+      ],
+      "merchants": [],
+      "activateBy": "2027-03-31",
+      "label": "Grocery Stores (excluding Walmart and Target), Home Improvement Stores, Department Stores"
+     }
     }
    },
    "benefits": {},
@@ -9749,7 +9770,8 @@
    "tips": [
     "Same calendar and rules as the Discover it Cash Back: activate each quarter, 5% on up to $1,500 in combined category purchases, then 1%",
     "Cashback Match doubles all cash back earned in the first 12 months for new cardholders",
-    "Student accounts were scheduled to move to Capital One starting October 19, 2026; the rewards, card number and no annual fee stay the same"
+    "Student accounts were scheduled to move to Capital One starting October 19, 2026; the rewards, card number and no annual fee stay the same",
+    "Q1 2027 (Jan 1 to Mar 31) is grocery stores (not Walmart or Target), home improvement stores and department stores; activation opened December 1, 2026, and only purchases after you activate earn 5%"
    ],
    "watchOut": [
     "Activation is not retroactive; buy after you activate",
@@ -9758,15 +9780,111 @@
    "sourceUrl": "https://www.discover.com/credit-cards/student-credit-card/it-card.html",
    "sourceUrls": [
     "https://www.doctorofcredit.com/discover-it-student-cardholders-to-be-migrated-to-capital-one-on-10-19-26/",
-    "https://www.nerdwallet.com/credit-cards/news/discover-bonus-categories-q4-2026"
+    "https://www.nerdwallet.com/credit-cards/news/discover-bonus-categories-q4-2026",
+    "https://www.capitalone.com/about/newsroom/discover-reveals-5-percent-cash-back-categories-for-q1-2027/"
    ],
-   "verified": "2026-10-28",
+   "verified": "2026-12-02",
    "confidence": "high",
    "unsure": [
     "Q1 2027 categories not yet announced",
     "Whether the Student card remains open to new applicants after the Capital One migration is not stated on the issuer page"
    ],
    "color": "#F08A3E"
+  },
+  {
+   "id": "discover-it-secured-cash-back",
+   "name": "Discover it Secured Cash Back",
+   "issuer": "Discover",
+   "network": "Discover",
+   "type": "personal",
+   "program": "discover-cashback",
+   "annualFee": 0,
+   "fxFee": 0,
+   "base": 1,
+   "earn": [],
+   "rotating": {
+    "cap": 1500,
+    "capPeriod": "quarter",
+    "activation": true,
+    "rate": 5,
+    "calendar": {
+     "2026-Q1": {
+      "categories": [
+       "groceries",
+       "warehouse",
+       "streaming"
+      ],
+      "merchants": [],
+      "activateBy": "2026-03-31",
+      "label": "Grocery Stores, Wholesale Clubs, Select Streaming Services"
+     },
+     "2026-Q2": {
+      "categories": [
+       "dining",
+       "home-improvement"
+      ],
+      "merchants": [],
+      "activateBy": "2026-06-30",
+      "label": "Restaurants, Home Improvement Stores"
+     },
+     "2026-Q3": {
+      "categories": [
+       "gas",
+       "ev-charging",
+       "transit",
+       "flights",
+       "drugstore"
+      ],
+      "merchants": [],
+      "activateBy": "2026-09-30",
+      "label": "Gas Stations and EV Charging, Airlines and Public Transportation, Drugstores"
+     },
+     "2026-Q4": {
+      "categories": [
+       "dining",
+       "entertainment",
+       "utilities"
+      ],
+      "merchants": [],
+      "activateBy": "2026-12-31",
+      "label": "Restaurants, Entertainment, Utilities"
+     },
+     "2027-Q1": {
+      "categories": [
+       "groceries",
+       "home-improvement",
+       "department-store"
+      ],
+      "merchants": [],
+      "activateBy": "2027-03-31",
+      "label": "Grocery Stores (excluding Walmart and Target), Home Improvement Stores, Department Stores"
+     }
+    },
+    "activationUrl": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html"
+   },
+   "benefits": {},
+   "credits": [],
+   "bestFor": "Building credit with a refundable deposit while still earning Discover's quarterly 5% categories",
+   "tips": [
+    "It shares Discover it's 5% calendar ($1,500 a quarter, activation needed); Capital One's announcement of the Q1 2027 categories names it among the cards that earn them",
+    "Q1 2027 (Jan 1 to Mar 31) is grocery stores (not Walmart or Target), home improvement stores and department stores; activation opened December 1, 2026",
+    "The refundable security deposit is $49, $99 or $200 depending on credit; no annual fee"
+   ],
+   "watchOut": [
+    "Purchases before you activate a quarter earn only 1%, and activation is not retroactive",
+    "Discover accounts are moving to Capital One in waves; migrated accounts activate in the Capital One app"
+   ],
+   "sourceUrl": "https://www.discover.com/credit-cards/secured-credit-card/",
+   "sourceUrls": [
+    "https://www.capitalone.com/about/newsroom/discover-reveals-5-percent-cash-back-categories-for-q1-2027/"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "medium",
+   "unsure": [
+    "Reference sites (NerdWallet, October 2026) also list 5% on Capital One Travel hotels, rental cars and activities and on Capital One Entertainment for this card; the card page does not, so they are not recorded",
+    "The foreign transaction fee is not stated on the card page; 0 matches the other Discover cards"
+   ],
+   "color": "#E8701B"
   },
   {
    "id": "bofa-atmos-rewards-business",
@@ -9823,7 +9941,8 @@
    "watchOut": [
     "The Companion Fare requires $6,000 of purchases in the prior anniversary year",
     "Free bags and priority boarding apply only when the flight is paid with the card and not on partner-operated codeshares",
-    "No purchase or travel protections are published for this card beyond the Visa Signature guide"
+    "No purchase or travel protections are published for this card beyond the Visa Signature guide",
+    "Applications since November 18, 2026 get a refreshed version: $195 a year, 10x on Alaska and Hawaiian flights booked through Atmos for Business, 3x on other Alaska and Hawaiian purchases, 2x on dining, no Companion Fare; existing cards keep the terms shown here"
    ],
    "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/alaska-airlines-business-credit-card/",
    "sourceUrls": [
@@ -13334,7 +13453,8 @@
     "Everyday spend earns only 1x, so use another card at most stores",
     "Bilt Cash is not cash back; it is redeemable at face value for housing point unlocks and select partners, and balances over $100 expire December 31",
     "Rent is paid through Bilt, not by swiping the card at a merchant",
-    "Wells Fargo Bilt cards that were not moved to a new Bilt card became Wells Fargo Autograph Visas on February 7, 2026 and no longer earn Bilt Points"
+    "Wells Fargo Bilt cards that were not moved to a new Bilt card became Wells Fargo Autograph Visas on February 7, 2026 and no longer earn Bilt Points",
+    "Bilt 3.0: cardholders approved in 2027 no longer get the 4% Bilt Cash option; Bilt Cash now expires 12 months after it is earned, and hotel bookings paid with Bilt Cash are capped per booking from January 1, 2027. Earning rates and the fee are unchanged"
    ],
    "sourceUrl": "https://www.bilt.com/cards",
    "sourceUrls": [
@@ -13458,7 +13578,8 @@
    "watchOut": [
     "$95 annual fee, not waived",
     "Everyday spend earns 1x",
-    "Bilt Cash balances over $100 expire at year end"
+    "Bilt Cash balances over $100 expire at year end",
+    "Bilt 3.0: cardholders approved in 2027 no longer get the 4% Bilt Cash option; Bilt Cash now expires 12 months after it is earned, and hotel bookings paid with Bilt Cash are capped per booking from January 1, 2027. Earning rates and the fee are unchanged"
    ],
    "sourceUrl": "https://www.bilt.com/cards",
    "sourceUrls": [
@@ -13589,7 +13710,8 @@
    "watchOut": [
     "$495 annual fee, not waived",
     "Tax payments do not earn points",
-    "Bilt Cash balances over $100 expire at year end"
+    "Bilt Cash balances over $100 expire at year end",
+    "Bilt 3.0: cardholders approved in 2027 no longer get the 4% Bilt Cash option; Bilt Cash now expires 12 months after it is earned, and hotel bookings paid with Bilt Cash are capped per booking from January 1, 2027. Earning rates and the fee are unchanged"
    ],
    "sourceUrl": "https://www.bilt.com/cards",
    "sourceUrls": [
@@ -17192,6 +17314,266 @@
    ],
    "closed": true,
    "color": "#22509B"
+  },
+  {
+   "id": "fnbo-etihad-guest-visa-signature",
+   "name": "Etihad Guest Visa Signature",
+   "issuer": "FNBO",
+   "network": "Visa",
+   "type": "personal",
+   "program": "etihad-guest",
+   "annualFee": 99,
+   "fxFee": 0,
+   "base": 1,
+   "earn": [
+    {
+     "merchant": "etihad",
+     "rate": 3,
+     "label": "Etihad purchases"
+    }
+   ],
+   "benefits": {},
+   "credits": [
+    "Etihad Guest Silver status after your first Etihad purchase within 90 days"
+   ],
+   "bestFor": "Etihad flyers who want miles and status from a U.S. card",
+   "tips": [
+    "Launched November 20, 2026 by FNBO; earns Etihad Guest miles",
+    "3 miles per dollar on Etihad purchases, 2 on Etihad partner airlines, 2 on purchases outside the U.S. and 1 everywhere else",
+    "No foreign transaction fee",
+    "Earns 1 Tier Mile per dollar toward status, up to 25,000 Tier Miles a year"
+   ],
+   "watchOut": [
+    "The extra miles on partner airlines and on purchases outside the U.S. are not counted here, so those show at the base rate",
+    "Etihad Guest miles are worth the most on Etihad award flights"
+   ],
+   "sourceUrl": "https://www.etihad.com/en-us/etihadguest/our-partners/financial/uscard",
+   "sourceUrls": [
+    "https://www.fnbo.com/insights/newsroom/2026/fnbo-and-etihad-launch-new-etihad-guest-visa-signature-credit-cards",
+    "https://upgradedpoints.com/news/etihad-us-credit-cards/"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [
+    "The partner airline list for the partner rate is not published"
+   ],
+   "color": "#B08D57"
+  },
+  {
+   "id": "fnbo-etihad-guest-premier-visa-signature",
+   "name": "Etihad Guest Premier Visa Signature",
+   "issuer": "FNBO",
+   "network": "Visa",
+   "type": "personal",
+   "program": "etihad-guest",
+   "annualFee": 499,
+   "fxFee": 0,
+   "base": 1,
+   "earn": [
+    {
+     "merchant": "etihad",
+     "rate": 5,
+     "label": "Etihad purchases"
+    }
+   ],
+   "benefits": {
+    "loungeAccess": true
+   },
+   "credits": [
+    "Priority Pass digital membership",
+    "Up to $120 Global Entry or TSA PreCheck application fee credit",
+    "Etihad Guest Silver status on approval and Gold after your first Etihad purchase within 90 days"
+   ],
+   "bestFor": "Etihad flyers who want miles and status from a U.S. card with lounge access",
+   "tips": [
+    "Launched November 20, 2026 by FNBO; earns Etihad Guest miles",
+    "5 miles per dollar on Etihad purchases, 3 on Etihad partner airlines, 2 on purchases outside the U.S. and 1 everywhere else",
+    "No foreign transaction fee",
+    "Earns 1 Tier Mile per dollar toward status, with no yearly cap"
+   ],
+   "watchOut": [
+    "The extra miles on partner airlines and on purchases outside the U.S. are not counted here, so those show at the base rate",
+    "Etihad Guest miles are worth the most on Etihad award flights"
+   ],
+   "sourceUrl": "https://www.etihad.com/en-us/etihadguest/our-partners/financial/uscard",
+   "sourceUrls": [
+    "https://www.fnbo.com/insights/newsroom/2026/fnbo-and-etihad-launch-new-etihad-guest-visa-signature-credit-cards",
+    "https://upgradedpoints.com/news/etihad-us-credit-cards/"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [
+    "The partner airline list for the partner rate is not published"
+   ],
+   "color": "#8C6D3B"
+  },
+  {
+   "id": "elan-ameriprise-premier-visa-signature",
+   "name": "Ameriprise Premier Visa Signature",
+   "issuer": "Elan",
+   "network": "Visa",
+   "type": "personal",
+   "program": "ameriprise-rewards",
+   "annualFee": 150,
+   "fxFee": 0,
+   "base": 2,
+   "earn": [],
+   "benefits": {},
+   "credits": [],
+   "bestFor": "Ameriprise clients: 2 points a dollar on everything, worth 2.5% when deposited to an Ameriprise account",
+   "tips": [
+    "Launched November 4, 2026; issued by Elan Financial Services with rewards run by Ameriprise Bank",
+    "2 points per dollar on every purchase with no caps; points are worth 1.25 cents each deposited to an eligible Ameriprise account (in 30,000 point steps), so 2.5% back, or 1 cent as a statement credit",
+    "The annual fee is waived for Achiever Circle Elite clients; no foreign transaction fee"
+   ],
+   "watchOut": [
+    "Offered to Ameriprise clients",
+    "Points expire after five years"
+   ],
+   "sourceUrl": "https://www.ameriprise.com/products/ameriprise-bank/credit-cards/premier-visa-signature",
+   "sourceUrls": [
+    "https://www.doctorofcredit.com/ameriprise-premier-visa-2-5-cashback-on-all-purchases-150-sign-up-bonus/",
+    "https://upgradedpoints.com/news/new-ameriprise-premier-visa/"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [
+    "The five year point expiry is from Upgraded Points (November 2026), not the issuer page"
+   ],
+   "eligibility": "Ameriprise clients",
+   "color": "#1D3C6E"
+  },
+  {
+   "id": "becu-elevate-rewards-visa-signature",
+   "name": "BECU Elevate Rewards Visa Signature",
+   "issuer": "BECU",
+   "network": "Visa",
+   "type": "personal",
+   "program": "becu-rewards",
+   "annualFee": 0,
+   "fxFee": 0,
+   "base": 1,
+   "earn": [
+    {
+     "category": "dining",
+     "rate": 3,
+     "label": "dining, takeout and eligible delivery"
+    },
+    {
+     "category": "travel",
+     "rate": 3
+    },
+    {
+     "category": "flights",
+     "rate": 3
+    },
+    {
+     "category": "hotels",
+     "rate": 3
+    },
+    {
+     "category": "rental-car",
+     "rate": 3
+    },
+    {
+     "category": "transit",
+     "rate": 3,
+     "label": "taxis, buses, passenger rail and limousines"
+    },
+    {
+     "category": "streaming",
+     "rate": 3
+    }
+   ],
+   "benefits": {},
+   "credits": [],
+   "bestFor": "BECU members: 3 points a dollar on dining, travel, transit and streaming with no annual fee",
+   "tips": [
+    "Launched November 12, 2026 by BECU, a Washington credit union; membership is required",
+    "3 points per dollar on dining (including takeout and delivery), airlines, hotels, cruises, car rentals, transit and streaming; 1 point everywhere else; no caps",
+    "No annual fee and no foreign transaction fee"
+   ],
+   "watchOut": [
+    "BECU's page said online applications were temporarily unavailable in December 2026 (apply at a branch or by video banking)",
+    "Rideshare, parking and tolls are not named as transit"
+   ],
+   "sourceUrl": "https://www.becu.org/everyday-banking/credit-card/rewards-points-credit-card",
+   "sourceUrls": [
+    "https://newsroom.becu.org/2026-11-12-BECU-Launches-New-Credit-Card-Suite-Designed-To-Meet-Members-Everyday-Needs",
+    "https://www.becu.org/everyday-banking/credit-card/compare-credit-card"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [
+    "The value of a point is not stated; the welcome bonus of 20,000 points billed as $200 suggests 1 cent"
+   ],
+   "eligibility": "Needs BECU membership",
+   "color": "#0E5E8C"
+  },
+  {
+   "id": "becu-rise-cash-back-visa-signature",
+   "name": "BECU Rise Cash Back Visa Signature",
+   "issuer": "BECU",
+   "network": "Visa",
+   "type": "personal",
+   "program": "cashback",
+   "annualFee": 0,
+   "fxFee": 0,
+   "base": 2,
+   "earn": [],
+   "benefits": {},
+   "credits": [],
+   "bestFor": "BECU members: 2% cash back on everything with no annual fee",
+   "tips": [
+    "Launched November 12, 2026 by BECU; membership is required",
+    "2% cash back on every purchase with no caps, as a statement credit or a deposit to a BECU account",
+    "No annual fee and no foreign transaction fee"
+   ],
+   "watchOut": [
+    "BECU's page said online applications were temporarily unavailable in December 2026 (apply at a branch or by video banking)"
+   ],
+   "sourceUrl": "https://www.becu.org/everyday-banking/credit-card/cash-back-credit-card",
+   "sourceUrls": [
+    "https://newsroom.becu.org/2026-11-12-BECU-Launches-New-Credit-Card-Suite-Designed-To-Meet-Members-Everyday-Needs",
+    "https://www.becu.org/everyday-banking/credit-card/compare-credit-card"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [],
+   "eligibility": "Needs BECU membership",
+   "color": "#127A6B"
+  },
+  {
+   "id": "becu-lift-low-rate-visa",
+   "name": "BECU Lift Low Rate Visa",
+   "issuer": "BECU",
+   "network": "Visa",
+   "type": "personal",
+   "program": "cashback",
+   "annualFee": 0,
+   "fxFee": 0,
+   "base": 0,
+   "earn": [],
+   "benefits": {},
+   "credits": [],
+   "bestFor": "A low interest rate; it earns no rewards",
+   "tips": [
+    "Launched November 12, 2026 by BECU as its lowest-rate card, with a 0% intro APR for 12 months; membership is required",
+    "It earns no rewards, so any rewards card in your wallet beats it at the register"
+   ],
+   "watchOut": [
+    "No rewards"
+   ],
+   "sourceUrl": "https://www.becu.org/everyday-banking/credit-card/low-rate-credit-card",
+   "sourceUrls": [
+    "https://newsroom.becu.org/2026-11-12-BECU-Launches-New-Credit-Card-Suite-Designed-To-Meet-Members-Everyday-Needs",
+    "https://www.becu.org/everyday-banking/credit-card/compare-credit-card"
+   ],
+   "verified": "2026-12-02",
+   "confidence": "high",
+   "unsure": [],
+   "eligibility": "Needs BECU membership",
+   "color": "#4A5A6A"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "version": "2026-10-28",
+ "version": "2026-12-02",
  "merchants": [
   {
    "id": "amazon",
@@ -2064,6 +2064,17 @@
    "id": "emirates",
    "name": "Emirates",
    "aliases": [],
+   "category": "flights",
+   "also": [
+    "travel"
+   ]
+  },
+  {
+   "id": "etihad",
+   "name": "Etihad Airways",
+   "aliases": [
+    "etihad"
+   ],
    "category": "flights",
    "also": [
     "travel"
