@@ -636,6 +636,30 @@
    "travel": 1,
    "transfer": 1,
    "note": "Worth 1 cent each as a statement credit (Travel Rewards points go against travel and dining purchases; Premium Rewards points can be cash)."
+  },
+  "etihad-guest": {
+   "name": "Etihad Guest miles",
+   "unit": "miles",
+   "cash": 0,
+   "travel": 1.0,
+   "transfer": 1.0,
+   "note": "About 1 cent each on Etihad award flights (The Point Calculator, July 2026); more on some premium cabin awards."
+  },
+  "ameriprise-rewards": {
+   "name": "Ameriprise Rewards points",
+   "unit": "points",
+   "cash": 1.25,
+   "travel": 1.25,
+   "transfer": 1.25,
+   "note": "1.25 cents each deposited to an eligible Ameriprise account (in 30,000 point steps), 1 cent as a statement credit."
+  },
+  "becu-rewards": {
+   "name": "BECU rewards points",
+   "unit": "points",
+   "cash": 1.0,
+   "travel": 1.0,
+   "transfer": 1.0,
+   "note": "About 1 cent each (BECU bills its 20,000 point welcome bonus as $200)."
   }
  }
 }
